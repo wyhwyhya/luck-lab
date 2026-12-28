@@ -388,6 +388,12 @@ function ModelProfile({ data, modelId, onPick, onClose }: {
           · 支持双色球 / 大乐透 · 发布 {m.created_at}
         </div>
         <p className="profile-p">{m.model_description}</p>
+        {m.generation_basis && (
+          <>
+            <div className="kicker">生成参考依据</div>
+            <p className="profile-p">{m.generation_basis}</p>
+          </>
+        )}
         <div className="kicker">RESEARCH FOUNDATION</div>
         <p className="profile-p"><strong>已有理论：</strong>{m.research_basis.theory}</p>
         <p className="profile-p"><strong>历史观察：</strong>{m.research_basis.observation}</p>
