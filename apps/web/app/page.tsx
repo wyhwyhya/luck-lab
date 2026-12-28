@@ -126,6 +126,15 @@ export default function Page() {
 }
 
 function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw[]>; go: (t: Tab) => void }) {
+  const [recentGen] = useState<any>(() => {
+    try { return JSON.parse(localStorage.getItem("lucklab-history") || "[]")[0] ?? null; }
+    catch { return null; }
+  });
+  const regs = (data.predictionRegistry?.events ?? [])
+    .filter((e: any) => e.eventType === "registration");
+  const settledIds = new Set((data.predictionRegistry?.events ?? [])
+    .filter((e: any) => e.eventType === "settlement").map((e: any) => e.registrationId));
+  const pending = regs.filter((e: any) => !settledIds.has(e.id));
   return (
     <>
       {(["ssq", "dlt"] as LotteryCode[]).map((code) => {
@@ -140,6 +149,41 @@ function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw
           </div>
         );
       })}
+      <div className="card" onClick={() => go("gen")} style={{ cursor: "pointer" }}>
+        <div className="kicker">当前模型</div>
+        <div className="row">
+          <span><strong>M11 · 均匀随机正式引擎</strong></span>
+          <span className="tag">正式引擎</span>
+        </div>
+        <div className="sub" style={{ marginTop: 8, marginBottom: 0 }}>
+          {pending.length > 0
+            ? `预测登记簿 ${pending.length} 期待结算（${pending.map((e: any) =>
+                `${e.lottery === "ssq" ? "双色球" : "大乐透"} ${e.targetIssue}`).join("、")}）· 点按查看`
+            : "暂无待结算登记 · 点按生成"}
+        </div>
+      </div>
+      <div className="card" onClick={() => go("data")} style={{ cursor: "pointer" }}>
+        <div className="kicker">模型竞技摘要</div>
+        <div className="sub" style={{ marginBottom: 0 }}>
+          Champion：无 · Baseline：M11 / M0 · Challenger：M1–M7
+          <br />没有任何模型稳定优于随机 · 点按查看竞技场与倒推明细
+        </div>
+      </div>
+      <div className="card" onClick={() => go("gen")} style={{ cursor: "pointer" }}>
+        <div className="kicker">最近生成</div>
+        {recentGen ? (
+          <div className="sub" style={{ marginBottom: 0 }}>
+            {recentGen.time} · {recentGen.lottery} 第 {recentGen.targetIssue} 期 ·
+            {" "}{recentGen.model} v{recentGen.version}
+            <br />{recentGen.combos[0]}{recentGen.combos.length > 1
+              ? ` 等 ${recentGen.combos.length} 组` : ""}
+          </div>
+        ) : (
+          <div className="sub" style={{ marginBottom: 0 }}>
+            本机暂无生成记录 · 点按去生成第一组
+          </div>
+        )}
+      </div>
       <div className="card">
         <div className="kicker">回测结论</div>
         <div className="verdict">
