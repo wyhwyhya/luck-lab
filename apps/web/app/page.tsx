@@ -93,7 +93,7 @@ export default function Page() {
   return (
     <div className="wrap">
       <header className="top">
-        <div className="brand"><img src={LOGO_DATA} alt="彩选号" className="brand-logo" /><span>彩选号<small>LUCK LAB · 彩票数据研究</small></span></div>
+        <div className="brand"><img src={LOGO_DATA} alt="彩研所" className="brand-logo" /><span>彩研所<small>LUCK LAB · 彩票数据研究</small></span></div>
         <nav className="topnav">
           {([["home", "总览"], ["gen", "选号"], ["draws", "开奖"], ["data", "研究中心"], ["mine", "我的"]] as [Tab, string][])
             .map(([t, label]) => (
@@ -243,7 +243,7 @@ function MinePage({ go }: { go: (t: Tab) => void }) {
         ))}
       </div>
       <div className="card">
-        <div className="kicker">关于彩选号</div>
+        <div className="kicker">关于彩研所</div>
         <div className="sub" style={{ marginBottom: 0 }}>
           个人彩票数据研究实验室。正式选号只用 M11 均匀随机；
           研究模型未证明具有预测优势，评分不是中奖概率。购彩请量力而行。
@@ -342,7 +342,7 @@ function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw
         </div>
       </div>
       <p className="disclaimer">
-        彩选号是个人数据研究工具，不预测中奖。任何合法组合的理论中奖概率相同；
+        彩研所是个人数据研究工具，不预测中奖。任何合法组合的理论中奖概率相同；
         本站评分是相对排序，不是概率。购彩请量力而行。
       </p>
     </>
@@ -1020,7 +1020,7 @@ function Admin({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]>
   );
   return (
     <div className="card">
-      <div className="kicker">彩选号 ADMIN · 只读</div>
+      <div className="kicker">彩研所 ADMIN · 只读</div>
       <h2>管理后台总览</h2>
       <div className="sub">
         静态站只读后台：展示真实系统状态，不提供任何修改入口。
