@@ -8,7 +8,7 @@ export const metadata = {
   openGraph: {
     title: "彩研所 — 彩票数据研究实验室",
     description: "双色球与大乐透历史数据、统计、候选生成与滚动回测。评分不是中奖概率。",
-    images: ["/og.png"],
+    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
     type: "website",
   },
   description: "双色球与大乐透历史数据、统计、候选生成与滚动回测。评分不是中奖概率。",
