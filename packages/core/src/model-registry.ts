@@ -5,6 +5,8 @@
 // requires pre-registration, strict out-of-sample validation and owner review
 // (algorithm track); registerModel enforces this at runtime.
 import { generateCandidates, type Candidate } from "./models.ts";
+import { generateM01Top, M01_TOP_DEFAULT_PARAMS } from "./m01-top.ts";
+import { structureOf } from "./stats.ts";
 import type { Draw, LotteryCode, LotteryRule } from "./types.ts";
 
 export type ModelCategory =
@@ -111,3 +113,28 @@ for (const [id, name, version, type, status] of BUILTIN) {
       generateCandidates(draws, rule, id, count, seed, params),
   });
 }
+
+// M01-TOP (stage C product integration): research identity only.
+// Exact Top-K by scheme-B score; score is an internal ranking quantity,
+// not a probability. Stage B walk-forward found no predictive advantage.
+registerModel({
+  identity: {
+    model_id: "M01-TOP", model_name: "最高评分优选模型", model_version: "1.0.0",
+    model_type: "ensemble", status: "research",
+    supported_lottery_types: ["ssq", "dlt"],
+    implementation_identifier: "packages/core/src/m01-top.ts#generateM01Top",
+  },
+  generate: (draws, rule, count, _seed, params) => {
+    const merged = { ...M01_TOP_DEFAULT_PARAMS, ...(params ?? {}) };
+    const result = generateM01Top(draws, rule, count, merged);
+    const prev = draws[draws.length - 1];
+    return result.records.map((r) => ({
+      main: r.main, special: r.special,
+      structure: structureOf(
+        { issue: "", date: "", main: r.main, special: r.special }, rule, prev),
+      score: Math.round(r.score * 100) / 100,
+      scoreDetail: { ...r.scoreDetail },
+      modelCode: "M01-TOP", modelVersion: "1.0.0",
+    }));
+  },
+});

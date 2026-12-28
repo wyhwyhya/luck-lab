@@ -1,1 +1,464 @@
-{"categories":[{"id":"random","label":"随机模型","name":"Random Models"},{"id":"statistical","label":"统计模型","name":"Statistical Models"},{"id":"probability","label":"概率模型","name":"Probability Models"},{"id":"machine-learning","label":"机器学习模型","name":"Machine Learning Models"},{"id":"ensemble","label":"集成模型","name":"Ensemble Models"},{"id":"custom","label":"自定义模型","name":"Custom Models"}],"models":[{"created_at":"2026-12-28","data_usage":"不使用历史开奖数据。正式登记只记录目标期、种子承诺与哈希链。","implementation_identifier":"packages/core/src/models.ts#M11","inference_logic":["确定彩种合法组合空间","用密码学安全随机数生成种子","均匀抽取不重复组合","开奖前写入预测登记簿（正式登记时）"],"limitations":["不提供任何选号偏好或结构美感","中奖概率与任何其他选号方式相同"],"model_description":"对全部合法组合做均匀抽样，不使用任何历史数据、不评分、不做结构筛选。每注组合的理论中奖概率完全相同。","model_id":"M11","model_name":"均匀随机正式引擎","model_type":"random","model_version":"1.0.0","one_liner":"全部合法组合等概率抽取，唯一正式选号引擎。","parameter_schema":[],"research_basis":{"hypothesis":"在开奖过程均匀独立的前提下，均匀随机是期望最优且唯一诚实的选号方式。","observation":"滚动回测与锁定集评价中，M1–M10 没有任何模型证明优于均匀随机（双色球锁定集最佳模型 95% 置信区间跨 0、Holm 校正 p=0.676；大乐透锁定集全部非随机模型为负）。","theory":"组合数学：双色球共 17,721,088 种合法组合，大乐透共 21,425,712 种，均匀抽样使每种组合概率相等。","unverified":"开奖机长期均匀性无法由本系统证明，只能持续用登记簿前瞻监测。"},"status":"official","strengths":["概率透明、无过拟合","结果可复现、可审计","与理论最优一致"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"仅回测比对，不参与正式选号。","implementation_identifier":"packages/core/src/models.ts#M0","inference_logic":["固定种子均匀抽样","与目标期开奖比对","40 个种子形成基准分布"],"limitations":["不是选号策略"],"model_description":"与 M11 相同的均匀抽样，但以固定种子在回测中作为随机基准分布，衡量其他模型是否真的优于随机。","model_id":"M0","model_name":"纯随机对照","model_type":"random","model_version":"1.0.0","one_liner":"回测随机基准，40 个种子同协议对照。","parameter_schema":[{"default":"回测协议固定","label":"随机种子","name":"seed"}],"research_basis":{"hypothesis":"任何真实优势都应稳定落在基准分布的高百分位之外。","observation":"双色球 3046 期基准平均红球命中 1.097，理论值 1.091。","theory":"蒙特卡洛零假设分布：同一区间、同一注数下纯随机的成绩分布。","unverified":"无。"},"status":"baseline","strengths":["提供诚实的对照基线"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"目标期之前的全部历史开奖，严格时间隔离。","implementation_identifier":"packages/core/src/models.ts#M1","inference_logic":["统计训练期频率","频率归一化为权重","按权重无放回抽样"],"limitations":["回测与随机无显著差异","对早期非均匀数据敏感"],"model_description":"统计训练期内每个号码的出现次数，以频率为权重抽取组合。","model_id":"M1","model_name":"历史频率加权","model_type":"statistical","model_version":"1.0.0","one_liner":"按全历史出现频率加权抽样（热号倾向）。","parameter_schema":[{"default":"全历史","label":"训练窗口","name":"window"}],"research_basis":{"hypothesis":"热号会延续（未获回测支持）。","observation":"双色球全历史频率卡方 p=0.045，但分段检验无持续偏差；前后两个 100 期频率相关仅 0.14。","theory":"若开奖存在持续的号码偏好，历史频率应能估计该偏好。","unverified":"频率偏差更可能来自多重比较下的随机波动。"},"status":"research","strengths":["简单、可解释"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"目标期之前的全部历史开奖，严格时间隔离。","implementation_identifier":"packages/core/src/models.ts#M2","inference_logic":["按期次距离计算衰减权重","汇总号码加权频率","按权重无放回抽样"],"limitations":["回测与随机无显著差异"],"model_description":"对历史开奖按时间指数衰减加权，越近的期次对号码权重影响越大。","model_id":"M2","model_name":"近期加权","model_type":"statistical","model_version":"1.0.0","one_liner":"指数衰减加权，近期开奖权重更高（半衰期 100 期）。","parameter_schema":[{"default":"100","label":"半衰期（期）","name":"halfLife"}],"research_basis":{"hypothesis":"分布漂移可被近期加权跟踪（未获回测支持）。","observation":"大乐透 2008–2013 年确有非均匀，但 2014 年后恢复均匀，近期加权在现代区间无优势。","theory":"若开奖机状态缓慢漂移，近期数据比远期更能反映当前分布。","unverified":"半衰期 100 期为经验设定，未做参数寻优以避免过拟合。"},"status":"research","strengths":["对 regime 变化相对敏感"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"目标期之前的全部历史开奖，严格时间隔离。","implementation_identifier":"packages/core/src/models.ts#M3","inference_logic":["计算每个号码当前遗漏","遗漏比封顶 3 倍转权重","按权重无放回抽样"],"limitations":["理论上无优势，回测亦无"],"model_description":"以号码当前遗漏期数与理论平均遗漏之比为权重，押注冷号回补。","model_id":"M3","model_name":"遗漏回补","model_type":"statistical","model_version":"1.0.0","one_liner":"久未出现的号码权重更高（遗漏比上限 3 倍）。","parameter_schema":[{"default":"3","label":"遗漏比上限","name":"cap"}],"research_basis":{"hypothesis":"冷号更可能回补（与概率理论冲突，未获支持）。","observation":"回测成绩与随机无显著差异，符合无记忆性预期。","theory":"几何分布下遗漏无记忆：久未出现不改变下一期出现概率。","unverified":"无。"},"status":"research","strengths":["满足冷号偏好、规则透明"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"仅用理论结构参数，不拟合历史频率。","implementation_identifier":"packages/core/src/models.ts#M4","inference_logic":["均匀抽取候选组合","奇偶/分区/和值结构过滤","保留通过过滤的组合"],"limitations":["不改变中奖概率，回测与随机无异"],"model_description":"先均匀抽样，再保留奇偶差≤2、每区至少 1 个、和值在均值±1σ 内的组合。","model_id":"M4","model_name":"结构平衡","model_type":"probability","model_version":"1.0.0","one_liner":"均匀抽样后按奇偶/分区/和值结构过滤。","parameter_schema":[{"default":"2","label":"奇偶差上限","name":"oddEvenDiff"},{"default":"均值±1σ","label":"和值范围","name":"sumSigma"}],"research_basis":{"hypothesis":"形态更典型的组合更可能中奖（概率上不成立）。","observation":"约 66% 开奖含连号、73% 与上期重号，结构过滤不改变单注概率。","theory":"典型结构覆盖了绝大多数开奖结果的形态，但每个具体组合概率不变。","unverified":"无。"},"status":"research","strengths":["组合形态均衡、观感好"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"目标期之前的全部历史开奖，严格时间隔离。","implementation_identifier":"packages/core/src/models.ts#M5","inference_logic":["计算训练期共现矩阵","以最高频号码为起点","贪心加入共现最高者直至满组"],"limitations":["样本量不足、易过拟合","回测与随机无显著差异"],"model_description":"从高频号码出发，逐步加入与已选号码历史共现最多的号码。","model_id":"M5","model_name":"共现贪心","model_type":"statistical","model_version":"1.0.0","one_liner":"按历史共现次数贪心组号。","parameter_schema":[],"research_basis":{"hypothesis":"常一起出现的号码会继续一起出现（未获支持）。","observation":"共现期望需≥10 才可靠，多数号码对样本不足；回测无优势。","theory":"若号码间存在相关结构，共现矩阵应能捕捉。","unverified":"共现信号与随机波动难以区分。"},"status":"research","strengths":["探索号码相关结构"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"仅用理论分布，不拟合历史频率。","implementation_identifier":"packages/core/src/models.ts#M6","inference_logic":["模拟 20000 组均匀组合","计算结构典型度评分","取评分最高且互不重复的组合"],"limitations":["优势未通过显著性与采用门槛","形态模板化"],"model_description":"模拟生成大量均匀组合，按和值/奇偶/分区等结构特征与理论分布的接近程度排序，取最典型者。","model_id":"M6","model_name":"蒙特卡洛典型度","model_type":"probability","model_version":"1.1.0","one_liner":"大量模拟后选结构最典型的组合。","parameter_schema":[{"default":"20000（回测 2000）","label":"模拟组数","name":"simulations"}],"research_basis":{"hypothesis":"结构典型度带来微弱优势（未证明）。","observation":"双色球锁定集描述性最高（ΔLL +0.0027），但 95% 置信区间跨 0、校正后 p=0.676，未达采用门槛。","theory":"中心极限定理下典型结构概率质量最高，但单注概率仍相等。","unverified":"锁定集表现有 17% 概率纯由随机最大值产生。"},"status":"research","strengths":["锁定集描述性表现最好","方法可复现"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"},{"created_at":"2026-12-28","data_usage":"目标期之前的全部历史开奖，严格时间隔离；用户决定训练用全历史。","implementation_identifier":"packages/core/src/models.ts#M7","inference_logic":["计算四类特征并归一化","加权得到号码评分","抽 200 组候选按组合分取优"],"limitations":["学到的是已消失的早期非均匀","评分不是概率"],"model_description":"将历史频率、近期权重、遗漏与结构特征归一化加权（0.3/0.3/0.2 等），抽取 200 组候选后按综合分取优。评分 0–100 仅为相对排序，不是中奖概率。","model_id":"M7","model_name":"综合评分","model_type":"ensemble","model_version":"1.0.0","one_liner":"频率/遗漏/结构四特征加权评分，抽 200 组取优。","parameter_schema":[{"default":"0.3 / 0.3 / 0.2 / 0.2","label":"特征权重","name":"weights"}],"research_basis":{"hypothesis":"综合特征优于单特征（现代区间未获支持）。","observation":"大乐透全区间表面优于随机（百分位 100%），分段后优势全部来自 2014 年前非均匀时期，2014 年后低于理论值。","theory":"多特征集成可降低单特征方差，但不能创造不存在的信号。","unverified":"权重为经验设定，未做寻优。"},"status":"research","strengths":["特征全面、评分可解释"],"supported_lottery_types":["ssq","dlt"],"updated_at":"2026-12-28"}],"updatedAt":"2026-12-28","version":1}
+{
+ "categories": [
+  {
+   "id": "random",
+   "label": "随机模型",
+   "name": "Random Models"
+  },
+  {
+   "id": "statistical",
+   "label": "统计模型",
+   "name": "Statistical Models"
+  },
+  {
+   "id": "probability",
+   "label": "概率模型",
+   "name": "Probability Models"
+  },
+  {
+   "id": "machine-learning",
+   "label": "机器学习模型",
+   "name": "Machine Learning Models"
+  },
+  {
+   "id": "ensemble",
+   "label": "集成模型",
+   "name": "Ensemble Models"
+  },
+  {
+   "id": "custom",
+   "label": "自定义模型",
+   "name": "Custom Models"
+  }
+ ],
+ "models": [
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "不使用历史开奖数据。正式登记只记录目标期、种子承诺与哈希链。",
+   "implementation_identifier": "packages/core/src/models.ts#M11",
+   "inference_logic": [
+    "确定彩种合法组合空间",
+    "用密码学安全随机数生成种子",
+    "均匀抽取不重复组合",
+    "开奖前写入预测登记簿（正式登记时）"
+   ],
+   "limitations": [
+    "不提供任何选号偏好或结构美感",
+    "中奖概率与任何其他选号方式相同"
+   ],
+   "model_description": "对全部合法组合做均匀抽样，不使用任何历史数据、不评分、不做结构筛选。每注组合的理论中奖概率完全相同。",
+   "model_id": "M11",
+   "model_name": "均匀随机正式引擎",
+   "model_type": "random",
+   "model_version": "1.0.0",
+   "one_liner": "全部合法组合等概率抽取，唯一正式选号引擎。",
+   "parameter_schema": [],
+   "research_basis": {
+    "hypothesis": "在开奖过程均匀独立的前提下，均匀随机是期望最优且唯一诚实的选号方式。",
+    "observation": "滚动回测与锁定集评价中，M1–M10 没有任何模型证明优于均匀随机（双色球锁定集最佳模型 95% 置信区间跨 0、Holm 校正 p=0.676；大乐透锁定集全部非随机模型为负）。",
+    "theory": "组合数学：双色球共 17,721,088 种合法组合，大乐透共 21,425,712 种，均匀抽样使每种组合概率相等。",
+    "unverified": "开奖机长期均匀性无法由本系统证明，只能持续用登记簿前瞻监测。"
+   },
+   "status": "official",
+   "strengths": [
+    "概率透明、无过拟合",
+    "结果可复现、可审计",
+    "与理论最优一致"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "仅回测比对，不参与正式选号。",
+   "implementation_identifier": "packages/core/src/models.ts#M0",
+   "inference_logic": [
+    "固定种子均匀抽样",
+    "与目标期开奖比对",
+    "40 个种子形成基准分布"
+   ],
+   "limitations": [
+    "不是选号策略"
+   ],
+   "model_description": "与 M11 相同的均匀抽样，但以固定种子在回测中作为随机基准分布，衡量其他模型是否真的优于随机。",
+   "model_id": "M0",
+   "model_name": "纯随机对照",
+   "model_type": "random",
+   "model_version": "1.0.0",
+   "one_liner": "回测随机基准，40 个种子同协议对照。",
+   "parameter_schema": [
+    {
+     "default": "回测协议固定",
+     "label": "随机种子",
+     "name": "seed"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "任何真实优势都应稳定落在基准分布的高百分位之外。",
+    "observation": "双色球 3046 期基准平均红球命中 1.097，理论值 1.091。",
+    "theory": "蒙特卡洛零假设分布：同一区间、同一注数下纯随机的成绩分布。",
+    "unverified": "无。"
+   },
+   "status": "baseline",
+   "strengths": [
+    "提供诚实的对照基线"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "目标期之前的全部历史开奖，严格时间隔离。",
+   "implementation_identifier": "packages/core/src/models.ts#M1",
+   "inference_logic": [
+    "统计训练期频率",
+    "频率归一化为权重",
+    "按权重无放回抽样"
+   ],
+   "limitations": [
+    "回测与随机无显著差异",
+    "对早期非均匀数据敏感"
+   ],
+   "model_description": "统计训练期内每个号码的出现次数，以频率为权重抽取组合。",
+   "model_id": "M1",
+   "model_name": "历史频率加权",
+   "model_type": "statistical",
+   "model_version": "1.0.0",
+   "one_liner": "按全历史出现频率加权抽样（热号倾向）。",
+   "parameter_schema": [
+    {
+     "default": "全历史",
+     "label": "训练窗口",
+     "name": "window"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "热号会延续（未获回测支持）。",
+    "observation": "双色球全历史频率卡方 p=0.045，但分段检验无持续偏差；前后两个 100 期频率相关仅 0.14。",
+    "theory": "若开奖存在持续的号码偏好，历史频率应能估计该偏好。",
+    "unverified": "频率偏差更可能来自多重比较下的随机波动。"
+   },
+   "status": "research",
+   "strengths": [
+    "简单、可解释"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "目标期之前的全部历史开奖，严格时间隔离。",
+   "implementation_identifier": "packages/core/src/models.ts#M2",
+   "inference_logic": [
+    "按期次距离计算衰减权重",
+    "汇总号码加权频率",
+    "按权重无放回抽样"
+   ],
+   "limitations": [
+    "回测与随机无显著差异"
+   ],
+   "model_description": "对历史开奖按时间指数衰减加权，越近的期次对号码权重影响越大。",
+   "model_id": "M2",
+   "model_name": "近期加权",
+   "model_type": "statistical",
+   "model_version": "1.0.0",
+   "one_liner": "指数衰减加权，近期开奖权重更高（半衰期 100 期）。",
+   "parameter_schema": [
+    {
+     "default": "100",
+     "label": "半衰期（期）",
+     "name": "halfLife"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "分布漂移可被近期加权跟踪（未获回测支持）。",
+    "observation": "大乐透 2008–2013 年确有非均匀，但 2014 年后恢复均匀，近期加权在现代区间无优势。",
+    "theory": "若开奖机状态缓慢漂移，近期数据比远期更能反映当前分布。",
+    "unverified": "半衰期 100 期为经验设定，未做参数寻优以避免过拟合。"
+   },
+   "status": "research",
+   "strengths": [
+    "对 regime 变化相对敏感"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "目标期之前的全部历史开奖，严格时间隔离。",
+   "implementation_identifier": "packages/core/src/models.ts#M3",
+   "inference_logic": [
+    "计算每个号码当前遗漏",
+    "遗漏比封顶 3 倍转权重",
+    "按权重无放回抽样"
+   ],
+   "limitations": [
+    "理论上无优势，回测亦无"
+   ],
+   "model_description": "以号码当前遗漏期数与理论平均遗漏之比为权重，押注冷号回补。",
+   "model_id": "M3",
+   "model_name": "遗漏回补",
+   "model_type": "statistical",
+   "model_version": "1.0.0",
+   "one_liner": "久未出现的号码权重更高（遗漏比上限 3 倍）。",
+   "parameter_schema": [
+    {
+     "default": "3",
+     "label": "遗漏比上限",
+     "name": "cap"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "冷号更可能回补（与概率理论冲突，未获支持）。",
+    "observation": "回测成绩与随机无显著差异，符合无记忆性预期。",
+    "theory": "几何分布下遗漏无记忆：久未出现不改变下一期出现概率。",
+    "unverified": "无。"
+   },
+   "status": "research",
+   "strengths": [
+    "满足冷号偏好、规则透明"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "仅用理论结构参数，不拟合历史频率。",
+   "implementation_identifier": "packages/core/src/models.ts#M4",
+   "inference_logic": [
+    "均匀抽取候选组合",
+    "奇偶/分区/和值结构过滤",
+    "保留通过过滤的组合"
+   ],
+   "limitations": [
+    "不改变中奖概率，回测与随机无异"
+   ],
+   "model_description": "先均匀抽样，再保留奇偶差≤2、每区至少 1 个、和值在均值±1σ 内的组合。",
+   "model_id": "M4",
+   "model_name": "结构平衡",
+   "model_type": "probability",
+   "model_version": "1.0.0",
+   "one_liner": "均匀抽样后按奇偶/分区/和值结构过滤。",
+   "parameter_schema": [
+    {
+     "default": "2",
+     "label": "奇偶差上限",
+     "name": "oddEvenDiff"
+    },
+    {
+     "default": "均值±1σ",
+     "label": "和值范围",
+     "name": "sumSigma"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "形态更典型的组合更可能中奖（概率上不成立）。",
+    "observation": "约 66% 开奖含连号、73% 与上期重号，结构过滤不改变单注概率。",
+    "theory": "典型结构覆盖了绝大多数开奖结果的形态，但每个具体组合概率不变。",
+    "unverified": "无。"
+   },
+   "status": "research",
+   "strengths": [
+    "组合形态均衡、观感好"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "目标期之前的全部历史开奖，严格时间隔离。",
+   "implementation_identifier": "packages/core/src/models.ts#M5",
+   "inference_logic": [
+    "计算训练期共现矩阵",
+    "以最高频号码为起点",
+    "贪心加入共现最高者直至满组"
+   ],
+   "limitations": [
+    "样本量不足、易过拟合",
+    "回测与随机无显著差异"
+   ],
+   "model_description": "从高频号码出发，逐步加入与已选号码历史共现最多的号码。",
+   "model_id": "M5",
+   "model_name": "共现贪心",
+   "model_type": "statistical",
+   "model_version": "1.0.0",
+   "one_liner": "按历史共现次数贪心组号。",
+   "parameter_schema": [],
+   "research_basis": {
+    "hypothesis": "常一起出现的号码会继续一起出现（未获支持）。",
+    "observation": "共现期望需≥10 才可靠，多数号码对样本不足；回测无优势。",
+    "theory": "若号码间存在相关结构，共现矩阵应能捕捉。",
+    "unverified": "共现信号与随机波动难以区分。"
+   },
+   "status": "research",
+   "strengths": [
+    "探索号码相关结构"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "仅用理论分布，不拟合历史频率。",
+   "implementation_identifier": "packages/core/src/models.ts#M6",
+   "inference_logic": [
+    "模拟 20000 组均匀组合",
+    "计算结构典型度评分",
+    "取评分最高且互不重复的组合"
+   ],
+   "limitations": [
+    "优势未通过显著性与采用门槛",
+    "形态模板化"
+   ],
+   "model_description": "模拟生成大量均匀组合，按和值/奇偶/分区等结构特征与理论分布的接近程度排序，取最典型者。",
+   "model_id": "M6",
+   "model_name": "蒙特卡洛典型度",
+   "model_type": "probability",
+   "model_version": "1.1.0",
+   "one_liner": "大量模拟后选结构最典型的组合。",
+   "parameter_schema": [
+    {
+     "default": "20000（回测 2000）",
+     "label": "模拟组数",
+     "name": "simulations"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "结构典型度带来微弱优势（未证明）。",
+    "observation": "双色球锁定集描述性最高（ΔLL +0.0027），但 95% 置信区间跨 0、校正后 p=0.676，未达采用门槛。",
+    "theory": "中心极限定理下典型结构概率质量最高，但单注概率仍相等。",
+    "unverified": "锁定集表现有 17% 概率纯由随机最大值产生。"
+   },
+   "status": "research",
+   "strengths": [
+    "锁定集描述性表现最好",
+    "方法可复现"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "created_at": "2026-12-28",
+   "data_usage": "目标期之前的全部历史开奖，严格时间隔离；用户决定训练用全历史。",
+   "implementation_identifier": "packages/core/src/models.ts#M7",
+   "inference_logic": [
+    "计算四类特征并归一化",
+    "加权得到号码评分",
+    "抽 200 组候选按组合分取优"
+   ],
+   "limitations": [
+    "学到的是已消失的早期非均匀",
+    "评分不是概率"
+   ],
+   "model_description": "将历史频率、近期权重、遗漏与结构特征归一化加权（0.3/0.3/0.2 等），抽取 200 组候选后按综合分取优。评分 0–100 仅为相对排序，不是中奖概率。",
+   "model_id": "M7",
+   "model_name": "综合评分",
+   "model_type": "ensemble",
+   "model_version": "1.0.0",
+   "one_liner": "频率/遗漏/结构四特征加权评分，抽 200 组取优。",
+   "parameter_schema": [
+    {
+     "default": "0.3 / 0.3 / 0.2 / 0.2",
+     "label": "特征权重",
+     "name": "weights"
+    }
+   ],
+   "research_basis": {
+    "hypothesis": "综合特征优于单特征（现代区间未获支持）。",
+    "observation": "大乐透全区间表面优于随机（百分位 100%），分段后优势全部来自 2014 年前非均匀时期，2014 年后低于理论值。",
+    "theory": "多特征集成可降低单特征方差，但不能创造不存在的信号。",
+    "unverified": "权重为经验设定，未做寻优。"
+   },
+   "status": "research",
+   "strengths": [
+    "特征全面、评分可解释"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "updated_at": "2026-12-28"
+  },
+  {
+   "model_id": "M01-TOP",
+   "model_name": "最高评分优选模型",
+   "model_version": "1.0.0",
+   "model_type": "ensemble",
+   "status": "research",
+   "one_liner": "对全部合法组合精确评分排序，输出评分最高的 Top-K（GLOBAL_OPTIMUM）。",
+   "model_description": "方案 B 评分：单号码分（频率/时间衰减/遗漏标准化加权）+号码对共现分（样本不足收缩）+结构惩罚；评分可分解为红蓝两区，精确枚举全部组合取全局最优。评分是内部排序量，不是中奖概率。阶段 B 严格倒推结论：未证明具有预测优势。",
+   "research_basis": {
+    "theory": "可分解评分下分区精确枚举即得全局最优；公平独立开奖下各组合理论概率相同，评分排序不改变概率。",
+    "observation": "阶段 B 倒推：双色球锁定集 746 期 Top-5 超额 +0.012（Holm p=1.000）；大乐透锁定集 666 期超额 -0.047，全程表面优势来自 2014 年前早期偏差，2014 年后为负。Top-50 票面高度重叠，覆盖效率差。",
+    "hypothesis": "历史统计特征形成的评分排序在样本外表现出稳定差异（未获支持）。",
+    "unverified": "参数为设计默认值，未做寻优；寻优只会增加过拟合风险。"
+   },
+   "inference_logic": [
+    "用目标期之前全部历史计算单号码标准化特征",
+    "计算号码对共现分并对小样本收缩",
+    "加结构惩罚得到组合评分",
+    "精确枚举主区与特殊区全部组合，合并取全局 Top-K"
+   ],
+   "parameter_schema": [
+    {
+     "name": "alpha/beta/gamma",
+     "label": "频率/衰减/遗漏权重",
+     "default": "0.3 / 0.3 / 0.2"
+    },
+    {
+     "name": "lambda",
+     "label": "共现权重",
+     "default": "0.1"
+    },
+    {
+     "name": "structureWeight",
+     "label": "结构惩罚系数",
+     "default": "0.2"
+    }
+   ],
+   "data_usage": "目标期之前的全部历史开奖，严格时间隔离；输出含参数哈希、数据截止期与快照哈希。",
+   "strengths": [
+    "精确全局最优，可复算",
+    "评分分项透明"
+   ],
+   "limitations": [
+    "未证明具有预测优势",
+    "Top-K 票面高度重叠",
+    "评分不是概率"
+   ],
+   "supported_lottery_types": [
+    "ssq",
+    "dlt"
+   ],
+   "implementation_identifier": "packages/core/src/m01-top.ts#generateM01Top",
+   "created_at": "2026-12-28",
+   "updated_at": "2026-12-28"
+  }
+ ],
+ "updatedAt": "2026-12-28",
+ "version": 1
+}

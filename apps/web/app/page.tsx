@@ -18,6 +18,7 @@ interface Data {
   sources: any[];
   modelProfiles?: { categories: any[]; models: any[] };
   updateLog?: any;
+  m01TopSummary?: any;
 }
 
 function Balls({ main, special, sm, animate, hits }: {
@@ -408,6 +409,13 @@ function ModelProfile({ data, modelId, onPick, onClose }: {
         <div className="kicker">HISTORICAL PERFORMANCE</div>
         {modelId === "M11"
           ? <div className="sub">正式引擎不以历史倒推宣传成绩，以预测登记簿逐期前瞻结算为准。</div>
+          : modelId === "M01-TOP"
+          ? <div className="sub">
+              阶段 B 严格倒推（Top-5）：双色球全程 3046 期平均主区命中 1.113
+              （理论 1.091），锁定集 746 期 1.102，超额 +0.012，Holm p=1.000；
+              大乐透全程 2466 期 0.763（理论 0.714），锁定集 666 期 0.668，
+              超额 -0.047。结论：未证明具有预测优势。
+            </div>
           : <>{perf(btSsq, "双色球")}{perf(btDlt, "大乐透")}</>}
         <div className="kicker">优势与局限</div>
         {m.strengths.map((s: string, i: number) => <div className="sub" key={"s" + i}>＋ {s}</div>)}
@@ -660,7 +668,7 @@ function Arena({ data }: { data: Data }) {
       <h2>模型竞技场</h2>
       <div className="sub">
         同一测试期、同一注数、同一标准。分级：Baseline = M11 正式引擎与 M0 随机对照；
-        Challenger = M1–M7 研究模型；Champion = 无（没有任何模型稳定优于随机，
+        Challenger = M1–M7 与 M01-TOP 研究模型；Champion = 无（没有任何模型稳定优于随机，
         不因单次高命中自动选冠军）。
       </div>
       <div className="chips">
@@ -675,6 +683,20 @@ function Arena({ data }: { data: Data }) {
           <th>随机百分位</th><th>2014年前→后</th>
         </tr></thead>
         <tbody>
+          {data.m01TopSummary && (() => {
+            const L = data.m01TopSummary.lotteries[code];
+            const seg = `${L.pre2014.byK["5"].avgMainHits.toFixed(3)} → ${L.post2014.byK["5"].avgMainHits.toFixed(3)}`;
+            return (
+              <tr key="M01-TOP">
+                <td>M01-TOP</td>
+                <td className="small">Challenger</td>
+                <td className="num">{L.full.byK["5"].avgMainHits.toFixed(3)}</td>
+                <td className="num">—</td>
+                <td className="num">—</td>
+                <td className="num">{seg}</td>
+              </tr>
+            );
+          })()}
           {rows.map((b) => (
             <tr key={b.model_code}>
               <td>{b.model_code}</td>
@@ -688,7 +710,7 @@ function Arena({ data }: { data: Data }) {
         </tbody>
       </table>
       <p className="disclaimer">
-        结论：无模型稳定超过随机基准。{code === "dlt"
+        M01-TOP 为 Top-5 口径，锁定集结论未证明优势。结论：无模型稳定超过随机基准。{code === "dlt"
           ? "大乐透 M7 全程百分位 100% 来自 2014 年前早期偏差，2014 年后低于理论值。"
           : "双色球各模型百分位分布与随机一致，M6 描述性最高但未通过显著性检验。"}
         正式选号继续使用 M11 均匀随机 + 预测登记簿前瞻验证。

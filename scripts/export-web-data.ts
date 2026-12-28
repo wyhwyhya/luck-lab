@@ -18,9 +18,11 @@ try {
 }
 let updateLog: any = null;
 try { updateLog = JSON.parse(readFileSync(root + "data/update-log.json", "utf-8")); } catch {}
+let m01TopSummary: any = null;
+try { m01TopSummary = JSON.parse(readFileSync(root + "data/m01-top-backtest-summary.json", "utf-8")); } catch {}
 const out: any = { generatedAt: new Date().toISOString(), lotteries: {}, updateLog,
   candidates: state.candidates, candidateResults: state.candidateResults ?? [],
-  predictionRegistry, modelProfiles,
+  predictionRegistry, modelProfiles, m01TopSummary,
   backtest: state.backtest, sources: state.sources };
 for (const code of ["ssq", "dlt"]) {
   const text = readFileSync(root + `data/exports/${code}_draws.csv`, "utf-8");
