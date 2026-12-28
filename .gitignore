@@ -7,3 +7,4 @@ data/backtest/
 *.log
 .DS_Store
 docs/*.png
+apps/web/public/data/lucklab.json
