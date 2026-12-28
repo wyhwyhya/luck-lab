@@ -694,18 +694,18 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
         );
       })()}
       <div className="card">
+        <div className="chips" style={{ marginBottom: 12 }}>
+          {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
+            <button key={c} className={"chip" + (code === c ? " on" : "")}
+              onClick={() => { setCode(c); setAnimateGen(false); }}>{RULES[c].name}</button>
+          ))}
+        </div>
         <div className="kicker">候选生成</div>
         <h2>{RULES[code].name} · 第 {Number(last.issue) + 1} 期</h2>
         <div className="sub">
           {model === "M11"
             ? `正式引擎：全部合法组合等概率 · 本次种子 ${seed} · 临时生成不写入登记簿`
             : `研究模型：训练数据全历史 ${draws[code].length} 期 · 种子 ${seed} · 未证明具有预测优势，评分不是中奖概率`}
-        </div>
-        <div className="chips">
-          {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
-            <button key={c} className={"chip" + (code === c ? " on" : "")}
-              onClick={() => { setCode(c); setAnimateGen(false); }}>{RULES[c].name}</button>
-          ))}
         </div>
         <div className="chips" style={{ marginTop: 8 }}>
           {([["quick", "快速选号"], ["model", "选择模型"], ["compare", "多模型比较"]] as const).map(([v, label]) => (
