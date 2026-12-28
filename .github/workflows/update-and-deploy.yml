@@ -2,7 +2,10 @@ name: Update data and deploy LUCK LAB
 
 on:
   schedule:
-    - cron: "40 14 * * *"
+    # 21:40/22:10/22:40 Asia/Shanghai: retry after draws (21:15/21:25) until sources update
+  - cron: "40 13 * * *"
+  - cron: "10 14 * * *"
+  - cron: "40 14 * * *"
   workflow_dispatch:
 
 permissions:
