@@ -18,12 +18,23 @@ interface Data {
   sources: any[];
 }
 
-function Balls({ main, special, sm }: { main: number[]; special: number[]; sm?: boolean }) {
+function Balls({ main, special, sm, animate, hits }: {
+  main: number[]; special: number[]; sm?: boolean; animate?: boolean;
+  hits?: { main: number[]; special: number[] };
+}) {
+  const cls = (base: string, hit?: boolean) =>
+    base + (sm ? " sm" : "") + (hits ? (hit ? " hit" : " miss") : "");
   return (
-    <span className="balls">
-      {main.map((n) => <span key={n} className={"ball" + (sm ? " sm" : "")}>{fmt(n)}</span>)}
+    <span className={"balls" + (animate ? " animate" : "")}>
+      {main.map((n, i) => (
+        <span key={n} className={cls("ball", hits?.main.includes(n))}
+          style={animate ? { animationDelay: `${i * 140}ms` } : undefined}>{fmt(n)}</span>
+      ))}
       <span className="plus">+</span>
-      {special.map((n) => <span key={n} className={"ball special" + (sm ? " sm" : "")}>{fmt(n)}</span>)}
+      {special.map((n, i) => (
+        <span key={n} className={cls("ball special", hits?.special.includes(n))}
+          style={animate ? { animationDelay: `${(main.length + i) * 140}ms` } : undefined}>{fmt(n)}</span>
+      ))}
     </span>
   );
 }
@@ -32,18 +43,24 @@ export default function Page() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("home");
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
 
   useEffect(() => {
     fetch("data/lucklab.json").then((r) => r.json()).then(setData)
       .catch(() => setError("数据加载失败，请刷新重试。"));
     const saved = localStorage.getItem("lucklab-theme");
-    const prefers = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    setDark(saved ? saved === "dark" : prefers);
+    if (saved === "light" || saved === "dark" || saved === "system") setTheme(saved);
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme =
+        theme === "system" ? (mq.matches ? "dark" : "light") : theme;
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
 
   const draws = useMemo(() => {
     if (!data) return null;
@@ -57,9 +74,19 @@ export default function Page() {
     <div className="wrap">
       <header className="top">
         <div className="brand">LUCK LAB<small>LOTTERY DATA INTELLIGENCE</small></div>
-        <button className="theme-btn" onClick={() => {
-          setDark(!dark); localStorage.setItem("lucklab-theme", !dark ? "dark" : "light");
-        }}>{dark ? "浅色" : "深色"}</button>
+        <nav className="topnav">
+          {([["home", "总览"], ["ssq", "双色球"], ["gen", "生成"], ["dlt", "大乐透"], ["data", "数据"]] as [Tab, string][])
+            .map(([t, label]) => (
+              <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
+            ))}
+        </nav>
+        <span className="theme-seg">
+          {([["system", "系统"], ["light", "浅色"], ["dark", "深色"]] as const).map(([v, label]) => (
+            <button key={v} className={theme === v ? "on" : ""} onClick={() => {
+              setTheme(v); localStorage.setItem("lucklab-theme", v);
+            }}>{label}</button>
+          ))}
+        </span>
       </header>
 
       {error && <div className="card">{error}</div>}
@@ -89,12 +116,9 @@ function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw
         return (
           <div className="card" key={code} onClick={() => go(code)} style={{ cursor: "pointer" }}>
             <div className="kicker">{RULES[code].name} · 第 {last.issue} 期</div>
-            <div className="row">
-              <Balls main={last.main} special={last.special} />
-              <span className="muted small" style={{ whiteSpace: "nowrap" }}>{last.date}</span>
-            </div>
+            <Balls main={last.main} special={last.special} />
             <div className="sub" style={{ marginTop: 12, marginBottom: 0 }}>
-              历史 {list.length} 期 · 下一期 {Number(last.issue) + 1} · 点按查看统计
+              {last.date} 开奖 · 历史 {list.length} 期 · 下一期 {Number(last.issue) + 1} · 点按查看统计
             </div>
           </div>
         );
@@ -283,9 +307,9 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
         {cands.map((c, i) => {
           const key = `${code}-${c.main.join("-")}+${c.special.join("-")}`;
           return (
-            <div className="cand" key={i}>
+            <div className="cand" key={`${seed}-${strategy}-${i}`}>
               <div className="row">
-                <Balls main={c.main} special={c.special} />
+                <Balls main={c.main} special={c.special} animate />
                 <button className={"fav" + (favs.includes(key) ? " on" : "")}
                   aria-label="收藏" onClick={() => toggleFav(key)}>
                   {favs.includes(key) ? "★" : "☆"}
