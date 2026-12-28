@@ -4,4 +4,4 @@ export * from "./models.ts";
 export * from "./backtest.ts";
 export * from "./registry.ts";
 export * from "./model-registry.ts";
-export * from "./m01-top.ts";
+export * from "./m01-top";
