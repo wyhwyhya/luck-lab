@@ -642,6 +642,12 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
 
   return (
     <>
+      <div className="chips" style={{ marginBottom: 12 }}>
+        {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
+          <button key={c} className={"chip" + (code === c ? " on" : "")}
+            onClick={() => { setCode(c); setAnimateGen(false); }}>{RULES[c].name}</button>
+        ))}
+      </div>
       <div className="card">
         <div className="kicker">M11 预测登记簿</div>
         <h2>{RULES[code].name}正式登记</h2>
@@ -695,12 +701,6 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
         );
       })()}
       <div className="card">
-        <div className="chips" style={{ marginBottom: 12 }}>
-          {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
-            <button key={c} className={"chip" + (code === c ? " on" : "")}
-              onClick={() => { setCode(c); setAnimateGen(false); }}>{RULES[c].name}</button>
-          ))}
-        </div>
         <div className="kicker">候选生成</div>
         <h2>{RULES[code].name} · 第 {Number(last.issue) + 1} 期</h2>
         <div className="sub">
