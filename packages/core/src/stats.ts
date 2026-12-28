@@ -305,3 +305,22 @@ export function uniformityTest(draws: Draw[], rule: LotteryRule, zone: Zone): Un
     draws: draws.length,
   };
 }
+
+// V3 Phase 1: plain-language verdict from pre-defined rules only.
+// Input: excess over random baseline with CI and multiplicity-adjusted p.
+export type VerdictLabel =
+  | "与随机基准基本一致" | "当前样本不足以判断"
+  | "当前测试表现低于随机基准" | "观察到差异，但尚未证明稳定优势";
+
+export function verdictLabel(
+  excess: number, ciLow: number, ciHigh: number, holmP: number,
+  minEffect = 0.005,
+): VerdictLabel {
+  if (![excess, ciLow, ciHigh, holmP].every(Number.isFinite))
+    return "当前样本不足以判断";
+  if (ciHigh < 0) return "当前测试表现低于随机基准";
+  if (ciLow > 0 && holmP < 0.05 && excess >= minEffect)
+    return "观察到差异，但尚未证明稳定优势";
+  if (ciHigh - ciLow > 0.1) return "当前样本不足以判断";
+  return "与随机基准基本一致";
+}

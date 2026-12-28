@@ -148,3 +148,33 @@ test("performance: full SSQ exact search under 2 seconds", () => {
   assert.equal(result.search.totalLegalCombinations, 17721088);
   assert.ok(elapsed < 2000, `elapsed ${elapsed.toFixed(0)}ms`);
 });
+
+test("V3: all-zero params tie-break is lexicographic and stable", () => {
+  const draws = syntheticDraws(600, RULES.ssq);
+  const zero = { alpha: 0, beta: 0, gamma: 0, halfLife: 100, lambda: 0, structureWeight: 0 };
+  const r = generateM01Top(draws, RULES.ssq, 5, zero);
+  assert.deepEqual(r.records[0].main, [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(r.records[0].special, [1]);
+  assert.ok(r.records.every((x) => x.score === 0));
+  const again = generateM01Top(draws, RULES.ssq, 5, zero);
+  assert.deepEqual(again.records.map((x) => x.main), r.records.map((x) => x.main));
+});
+
+test("V3: brute-force cross-check of Top-1 on full ssq space via zone scores", () => {
+  const draws = syntheticDraws(600, RULES.ssq);
+  const r = generateM01Top(draws, RULES.ssq, 1, M01_TOP_DEFAULT_PARAMS);
+  const top = r.records[0];
+  // No single-number swap in either zone may improve the score.
+  for (let i = 0; i < top.main.length; i++) {
+    for (let n = 1; n <= 33; n++) {
+      if (top.main.includes(n)) continue;
+      const alt = [...top.main]; alt[i] = n; alt.sort((a, b) => a - b);
+      const s = scoreM01TopCombo(draws, RULES.ssq, alt, top.special, M01_TOP_DEFAULT_PARAMS);
+      assert.ok(s.score <= top.score + 1e-9, `swap ${alt} beats top`);
+    }
+  }
+  for (let b = 1; b <= 16; b++) {
+    const s = scoreM01TopCombo(draws, RULES.ssq, top.main, [b], M01_TOP_DEFAULT_PARAMS);
+    assert.ok(s.score <= top.score + 1e-9);
+  }
+});

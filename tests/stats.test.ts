@@ -97,3 +97,11 @@ test("co-occurrence reliability flag on small sample", () => {
   const triples = coOccurrence(draws, ssq, "main", 3, 5);
   assert.ok(triples.every((t) => !t.reliable));
 });
+
+test("V3 verdictLabel follows pre-defined rules", async () => {
+  const { verdictLabel } = await import("../packages/core/src/index.ts");
+  assert.equal(verdictLabel(0.012, -0.02, 0.045, 1.0), "与随机基准基本一致");
+  assert.equal(verdictLabel(-0.047, -0.08, -0.01, 0.554), "当前测试表现低于随机基准");
+  assert.equal(verdictLabel(0.03, 0.01, 0.05, 0.01), "观察到差异，但尚未证明稳定优势");
+  assert.equal(verdictLabel(0.01, -0.2, 0.22, 0.9), "当前样本不足以判断");
+});
