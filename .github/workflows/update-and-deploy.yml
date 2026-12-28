@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "luck-lab-bot"
           git config user.email "actions@github.com"
-          git add data/exports data/state.json data/update-log.json
+          git add data/exports data/state.json data/update-log.json data/prediction-registry.json
           git diff --cached --quiet || git commit -m "data: auto update $(date -u +%F)"
           git push
       - name: Export web data
