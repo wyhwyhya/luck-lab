@@ -589,6 +589,69 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   );
 }
 
+function Arena({ data }: { data: Data }) {
+  const [detail, setDetail] = useState<any>(null);
+  const [code, setCode] = useState<LotteryCode>("ssq");
+  useEffect(() => {
+    fetch("data/backtest-detail.json").then((r) => r.json()).then(setDetail)
+      .catch(() => setDetail(null));
+  }, []);
+  const rows = data.backtest
+    .filter((b) => b.lottery_id === (code === "ssq" ? 1 : 2))
+    .map((b) => {
+      let seg = "";
+      try {
+        const d = JSON.parse(b.detail_json);
+        const pre = d.segments.pre, post = d.segments.post;
+        seg = `${(pre.mainHitsSum / pre.tickets).toFixed(3)} → ${(post.mainHitsSum / post.tickets).toFixed(3)}`;
+      } catch { seg = "—"; }
+      return { ...b, seg,
+        near300: detail?.windows?.[code]?.[b.model_code]?.avgMainHits?.["300"] };
+    })
+    .sort((a, b) => b.avg_main_hits - a.avg_main_hits);
+  return (
+    <div className="card">
+      <div className="kicker">MODEL ARENA</div>
+      <h2>模型竞技场</h2>
+      <div className="sub">
+        同一测试期、同一注数、同一标准。分级：Baseline = M11 正式引擎与 M0 随机对照；
+        Challenger = M1–M7 研究模型；Champion = 无（没有任何模型稳定优于随机，
+        不因单次高命中自动选冠军）。
+      </div>
+      <div className="chips">
+        {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
+          <button key={c} className={"chip" + (code === c ? " on" : "")}
+            onClick={() => setCode(c)}>{RULES[c].name}</button>
+        ))}
+      </div>
+      <table>
+        <thead><tr>
+          <th>模型</th><th>分级</th><th>全程平均</th><th>近300期</th>
+          <th>随机百分位</th><th>2014年前→后</th>
+        </tr></thead>
+        <tbody>
+          {rows.map((b) => (
+            <tr key={b.model_code}>
+              <td>{b.model_code}</td>
+              <td className="small">{b.model_code === "M0" ? "Baseline" : "Challenger"}</td>
+              <td className="num">{b.avg_main_hits.toFixed(3)}</td>
+              <td className="num">{b.near300 ? b.near300.toFixed(3) : "—"}</td>
+              <td className="num">{Math.round(b.baseline_percentile * 100)}%</td>
+              <td className="num">{b.seg}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="disclaimer">
+        结论：无模型稳定超过随机基准。{code === "dlt"
+          ? "大乐透 M7 全程百分位 100% 来自 2014 年前早期偏差，2014 年后低于理论值。"
+          : "双色球各模型百分位分布与随机一致，M6 描述性最高但未通过显著性检验。"}
+        正式选号继续使用 M11 均匀随机 + 预测登记簿前瞻验证。
+      </p>
+    </div>
+  );
+}
+
 function HitTracker() {
   const [detail, setDetail] = useState<any>(null);
   const [code, setCode] = useState<LotteryCode>("ssq");
@@ -697,6 +760,7 @@ function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           2014 年起为 0.710（理论 0.714），无可迁移优势。
         </p>
       </div>
+      <Arena data={data} />
       <HitTracker />
       <div className="card">
         <h2>数据来源与核验</h2>
