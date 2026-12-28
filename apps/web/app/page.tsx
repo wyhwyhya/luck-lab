@@ -382,12 +382,18 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   const [profileId, setProfileId] = useState<string | null>(null);
   const [animateGen, setAnimateGen] = useState(false);
   const [seed, setSeed] = useState(20261228);
+  const [count, setCount] = useState(5);
+  const [params, setParams] = useState<Record<string, number>>({});
+  const [copied, setCopied] = useState("");
+  const [history, setHistory] = useState<any[]>(() => {
+    try { return JSON.parse(localStorage.getItem("lucklab-history") || "[]"); } catch { return []; }
+  });
   const [favs, setFavs] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
   });
   const cands: Candidate[] = useMemo(
-    () => generateWithModel(model, draws[code], RULES[code], 5, seed),
-    [draws, code, model, seed]);
+    () => generateWithModel(model, draws[code], RULES[code], count, seed, params),
+    [draws, code, model, seed, count, params]);
   const last = draws[code][draws[code].length - 1];
   const registryEvents = data.predictionRegistry?.events ?? [];
   const settledIds = new Set(
@@ -397,6 +403,28 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   const settledRegistrations = registryEvents.filter(
     (e) => e.eventType === "settlement" && e.lottery === code).length;
 
+  const PARAM_FIELDS: Record<string, { name: string; label: string; def: number; step: number }[]> = {
+    M2: [{ name: "halfLife", label: "半衰期（期）", def: 100, step: 10 }],
+    M3: [{ name: "cap", label: "遗漏比上限", def: 3, step: 0.5 }],
+    M6: [{ name: "simulations", label: "模拟组数", def: 20000, step: 5000 }],
+    M7: [
+      { name: "wFreq", label: "频率权重", def: 0.3, step: 0.1 },
+      { name: "wRecent", label: "近期权重", def: 0.3, step: 0.1 },
+      { name: "wOmission", label: "遗漏权重", def: 0.2, step: 0.1 },
+      { name: "wStructure", label: "结构权重", def: 0.2, step: 0.1 },
+    ],
+  };
+  const comboText = (c: Candidate) =>
+    c.main.map(fmt).join(" ") + " + " + c.special.map(fmt).join(" ");
+  const copyText = async (text: string, tag: string) => {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    setCopied(tag); setTimeout(() => setCopied(""), 1500);
+  };
   const toggleFav = (key: string) => {
     const next = favs.includes(key) ? favs.filter((f) => f !== key) : [...favs, key];
     setFavs(next); localStorage.setItem("lucklab-favs", JSON.stringify(next));
@@ -449,16 +477,37 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           </span>
           <span className="tag">{model === "M11" ? "正式引擎" : "研究模型 · 未证明优势"} ▾</span>
         </button>
+        <div className="chips" style={{ marginTop: 10 }}>
+          {[1, 5, 10].map((n) => (
+            <button key={n} className={"chip" + (count === n ? " on" : "")}
+              onClick={() => { setCount(n); setAnimateGen(false); }}>{n} 组</button>
+          ))}
+          <button className="chip" onClick={() =>
+            copyText(cands.map(comboText).join("\n"), "all")}>
+            {copied === "all" ? "已复制 ✓" : "复制全部"}
+          </button>
+        </div>
+        {(PARAM_FIELDS[model] ?? []).length > 0 && (
+          <div className="param-grid">
+            {PARAM_FIELDS[model].map((f) => (
+              <label key={f.name} className="param-field">
+                <span>{f.label}</span>
+                <input type="number" step={f.step} min={0}
+                  value={params[f.name] ?? f.def}
+                  onChange={(e) => {
+                    setAnimateGen(false);
+                    setParams({ ...params, [f.name]: Number(e.target.value) });
+                  }} />
+              </label>
+            ))}
+          </div>
+        )}
         {cands.map((c, i) => {
           const key = `${code}-${c.main.join("-")}+${c.special.join("-")}`;
           return (
             <div className="cand" key={`${seed}-${model}-${i}`}>
               <div className="row">
                 <Balls main={c.main} special={c.special} animate={animateGen} />
-                <button className={"fav" + (favs.includes(key) ? " on" : "")}
-                  aria-label="收藏" onClick={() => toggleFav(key)}>
-                  {favs.includes(key) ? "★" : "☆"}
-                </button>
               </div>
               <div className="cand-meta">
                 {c.score === null ? <span className="score">均匀随机</span> : <span className="score">评分 {c.score}</span>}
@@ -467,6 +516,13 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
                 <span>和值 {c.structure.sum}</span>
                 <span>分区 {c.structure.zoneCounts.join("-")}</span>
                 <span>{c.modelCode} v{c.modelVersion}</span>
+                <button className="meta-btn" onClick={() => copyText(comboText(c), key)}>
+                  {copied === key ? "已复制 ✓" : "复制"}
+                </button>
+                <button className={"meta-btn" + (favs.includes(key) ? " on" : "")}
+                  onClick={() => toggleFav(key)}>
+                  {favs.includes(key) ? "★ 已收藏" : "☆ 收藏"}
+                </button>
               </div>
             </div>
           );
@@ -475,13 +531,45 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           <button className="btn" onClick={() => {
             const values = new Uint32Array(1);
             crypto.getRandomValues(values);
+            const newSeed = values[0];
+            const fresh = generateWithModel(model, draws[code], RULES[code], count, newSeed, params);
+            const entry = {
+              time: new Date().toLocaleString("zh-CN", { hour12: false }),
+              lottery: RULES[code].name, model,
+              version: fresh[0]?.modelVersion ?? "",
+              targetIssue: Number(last.issue) + 1,
+              combos: fresh.map(comboText),
+            };
+            const next = [entry, ...history].slice(0, 20);
+            setHistory(next);
+            localStorage.setItem("lucklab-history", JSON.stringify(next));
             setAnimateGen(true);
-            setSeed(values[0]);
+            setSeed(newSeed);
           }}>
             {model === "M11" ? "重新随机生成（不登记）" : "重新生成研究候选"}
           </button>
         </div>
       </div>
+      {history.length > 0 && (
+        <div className="card">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <div className="kicker">生成历史（本机）</div>
+            <button className="chip" onClick={() => {
+              setHistory([]); localStorage.removeItem("lucklab-history");
+            }}>清空</button>
+          </div>
+          {history.map((h: any, i: number) => (
+            <div className="history-item" key={i}>
+              <div className="sub">
+                {h.time} · {h.lottery} 第 {h.targetIssue} 期 · {h.model} v{h.version}
+              </div>
+              {h.combos.map((t: string, j: number) => (
+                <div className="history-combo" key={j}>{t}</div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       {pickerOpen && (
         <ModelPicker data={data} current={model}
           onPick={(id) => { setModel(id); setAnimateGen(false); setPickerOpen(false); }}

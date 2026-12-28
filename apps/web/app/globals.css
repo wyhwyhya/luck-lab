@@ -179,3 +179,19 @@ nav.topnav { display: none; }
 .profile-p { font-size: 14px; line-height: 1.75; margin: 8px 0; }
 .profile-ol { font-size: 14px; line-height: 1.9; margin: 6px 0 6px 20px; padding: 0; }
 .sheet .kicker { margin-top: 18px; }
+
+/* V2 Phase 4: generator controls + history */
+.param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+.param-field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+.param-field input { padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card-2); color: var(--text); font-size: 14px; width: 100%; box-sizing: border-box; }
+.history-item { border-top: 1px solid var(--line); padding: 10px 0; }
+.history-item:first-of-type { border-top: none; }
+.history-combo { font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.8; }
+@media (max-width: 560px) {
+  .cand .ball { width: 40px; height: 40px; --bs: 40px; font-size: 14px; }
+  .cand .balls { gap: 5px; }
+}
+.meta-btn { background: none; border: none; padding: 0; font-size: 12px;
+  color: var(--muted); cursor: pointer; }
+.meta-btn.on { color: var(--gold); }
