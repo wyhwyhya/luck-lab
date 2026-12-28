@@ -146,12 +146,48 @@ function DrawsPage({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
 }
 
 function MinePage({ go }: { go: (t: Tab) => void }) {
-  const [history] = useState<any[]>(() => {
+  const [history, setHistory] = useState<any[]>(() => {
     try { return JSON.parse(localStorage.getItem("lucklab-history") || "[]"); } catch { return []; }
   });
-  const [favs] = useState<string[]>(() => {
+  const [favs, setFavs] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
   });
+  const [filter, setFilter] = useState("all");
+  const [msg, setMsg] = useState("");
+  const saveHistory = (next: any[]) => {
+    setHistory(next); localStorage.setItem("lucklab-history", JSON.stringify(next));
+  };
+  const saveFavs = (next: string[]) => {
+    setFavs(next); localStorage.setItem("lucklab-favs", JSON.stringify(next));
+  };
+  const exportData = () => {
+    const payload = JSON.stringify(
+      { version: 1, exportedAt: new Date().toISOString(), history, favs }, null, 1);
+    const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "lucklab-backup.json"; a.click();
+    URL.revokeObjectURL(url);
+    setMsg("已导出备份 JSON。");
+  };
+  const importData = (file: File) => {
+    file.text().then((text) => {
+      try {
+        const d = JSON.parse(text);
+        if (d.version !== 1 || !Array.isArray(d.history) || !Array.isArray(d.favs))
+          throw new Error("格式不支持");
+        const seen = new Set(history.map((h: any) => h.time + h.combos?.[0]));
+        const merged = [...history,
+          ...d.history.filter((h: any) => !seen.has(h.time + h.combos?.[0]))].slice(0, 50);
+        saveHistory(merged);
+        saveFavs([...new Set([...favs, ...d.favs])]);
+        setMsg(`导入完成：历史 ${merged.length} 条，收藏 ${new Set([...favs, ...d.favs]).size} 组（重复已跳过，未覆盖现有记录）。`);
+      } catch {
+        setMsg("导入失败：文件格式不正确，现有记录未改动。");
+      }
+    });
+  };
+  const shown = history.filter((h: any) =>
+    filter === "all" || h.lottery === filter || h.model === filter);
   return (
     <>
       <div className="card">
@@ -161,27 +197,50 @@ function MinePage({ go }: { go: (t: Tab) => void }) {
           <span>收藏 <b className="num">{favs.length}</b> 组</span>
         </div>
         <div className="sub" style={{ marginTop: 8 }}>
-          记录保存在本机浏览器，换设备不互通；导入导出备份将在后续阶段提供。
+          记录保存在本机浏览器。导出备份后换设备可导入恢复，导入不会覆盖现有记录。
         </div>
-        <button className="btn" onClick={() => go("gen")}>去选号</button>
+        <div className="row" style={{ gap: 8, marginTop: 8 }}>
+          <button className="chip" onClick={exportData}>导出备份</button>
+          <label className="chip" style={{ cursor: "pointer" }}>
+            导入备份
+            <input type="file" accept="application/json" style={{ display: "none" }}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importData(f); }} />
+          </label>
+          <button className="chip" onClick={() => go("gen")}>去选号</button>
+        </div>
+        {msg && <div className="sub" style={{ marginTop: 8 }}>{msg}</div>}
       </div>
-      {history.length > 0 && (
-        <div className="card">
-          <div className="kicker">最近生成</div>
-          {history.slice(0, 5).map((h: any, i: number) => (
-            <div className="sub" key={i}>
-              {h.time} · {h.lottery} 第 {h.targetIssue} 期 · {h.model}
-              <br />{h.combos[0]}{h.combos.length > 1 ? ` 等 ${h.combos.length} 组` : ""}
-            </div>
+      <div className="card">
+        <div className="kicker">生成历史</div>
+        <div className="chips" style={{ marginBottom: 8 }}>
+          {["all", "双色球", "大乐透", "M11", "M01-TOP"].map((f) => (
+            <button key={f} className={"chip" + (filter === f ? " on" : "")}
+              onClick={() => setFilter(f)}>{f === "all" ? "全部" : f}</button>
           ))}
         </div>
-      )}
-      {favs.length > 0 && (
-        <div className="card">
-          <div className="kicker">收藏号码</div>
-          {favs.map((f, i) => <div className="sub" key={i}>{f}</div>)}
-        </div>
-      )}
+        {shown.length === 0 && <div className="sub">暂无记录，去选号生成第一组吧。</div>}
+        {shown.map((h: any, i: number) => (
+          <div className="sub" key={i}>
+            {h.time} · {h.lottery} 第 {h.targetIssue} 期 · {h.model} v{h.version}
+            <br />{h.combos.join("；")}
+            {" "}<button className="chip" onClick={() =>
+              saveHistory(history.filter((x: any) => x !== h))}>删除</button>
+          </div>
+        ))}
+        {history.length > 0 && (
+          <button className="chip" onClick={() => saveHistory([])}>清空全部历史</button>
+        )}
+      </div>
+      <div className="card">
+        <div className="kicker">收藏中心</div>
+        {favs.length === 0 && <div className="sub">暂无收藏，在选号结果里点 ☆ 收藏。</div>}
+        {favs.map((f, i) => (
+          <div className="sub" key={i}>{f}{" "}
+            <button className="chip" onClick={() =>
+              saveFavs(favs.filter((x) => x !== f))}>删除</button>
+          </div>
+        ))}
+      </div>
       <div className="card">
         <div className="kicker">关于 LUCK LAB</div>
         <div className="sub" style={{ marginBottom: 0 }}>
@@ -444,6 +503,7 @@ function ModelPicker({ data, current, onPick, onProfile, onClose }: {
 function ModelProfile({ data, modelId, onPick, onClose }: {
   data: Data; modelId: string; onPick: (id: string) => void; onClose: () => void;
 }) {
+  const [pro, setPro] = useState(false);
   const m = (data.modelProfiles?.models ?? []).find((x: any) => x.model_id === modelId);
   if (!m) return null;
   const catLabel = data.modelProfiles?.categories.find(
@@ -469,22 +529,26 @@ function ModelProfile({ data, modelId, onPick, onClose }: {
           · 支持双色球 / 大乐透 · 发布 {m.created_at}
         </div>
         <p className="profile-p">{m.model_description}</p>
+        <div className="chips" style={{ marginBottom: 8 }}>
+          <button className={"chip" + (!pro ? " on" : "")} onClick={() => setPro(false)}>新手模式</button>
+          <button className={"chip" + (pro ? " on" : "")} onClick={() => setPro(true)}>专业模式</button>
+        </div>
         {m.generation_basis && (
           <>
             <div className="kicker">生成参考依据</div>
             <p className="profile-p">{m.generation_basis}</p>
           </>
         )}
-        <div className="kicker">RESEARCH FOUNDATION</div>
+        {pro && <><div className="kicker">RESEARCH FOUNDATION</div>
         <p className="profile-p"><strong>已有理论：</strong>{m.research_basis.theory}</p>
         <p className="profile-p"><strong>历史观察：</strong>{m.research_basis.observation}</p>
         <p className="profile-p"><strong>模型假设：</strong>{m.research_basis.hypothesis}</p>
-        <p className="profile-p"><strong>未验证推测：</strong>{m.research_basis.unverified}</p>
+        <p className="profile-p"><strong>未验证推测：</strong>{m.research_basis.unverified}</p></>}
         <div className="kicker">INFERENCE LOGIC</div>
         <ol className="profile-ol">
           {m.inference_logic.map((s: string, i: number) => <li key={i}>{s}</li>)}
         </ol>
-        {m.parameter_schema.length > 0 && (
+        {pro && m.parameter_schema.length > 0 && (
           <>
             <div className="kicker">参数</div>
             {m.parameter_schema.map((p: any) => (
@@ -523,6 +587,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   });
   const [model, setModel] = useState("M11");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [mode, setMode] = useState<"quick" | "model" | "compare">("quick");
   const [profileId, setProfileId] = useState<string | null>(null);
   const [animateGen, setAnimateGen] = useState(false);
   const [seed, setSeed] = useState(20261228);
@@ -642,6 +707,36 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
               onClick={() => { setCode(c); setAnimateGen(false); }}>{RULES[c].name}</button>
           ))}
         </div>
+        <div className="chips" style={{ marginTop: 8 }}>
+          {([["quick", "快速选号"], ["model", "选择模型"], ["compare", "多模型比较"]] as const).map(([v, label]) => (
+            <button key={v} className={"chip" + (mode === v ? " on" : "")}
+              onClick={() => {
+                setMode(v); setAnimateGen(false);
+                if (v === "quick") setModel("M11");
+              }}>{label}</button>
+          ))}
+        </div>
+        {mode === "compare" && (
+          <div style={{ marginTop: 12 }}>
+            {["M11", "M01-TOP", "M7"].map((mid) => {
+              const cs = generateWithModel(mid, draws[code], RULES[code], 1, seed, {});
+              const prof = (data.modelProfiles?.models ?? []).find((m: any) => m.model_id === mid);
+              return (
+                <div className="cand" key={mid}>
+                  <Balls main={cs[0].main} special={cs[0].special} />
+                  <div className="cand-meta">
+                    <span>{prof?.model_name ?? mid}（{mid}）</span>
+                    <span>{mid === "M11" ? "正式引擎 · 等概率"
+                      : mid === "M01-TOP" ? `评分最高 · ${cs[0].score} 分`
+                      : `综合评分 · ${cs[0].score} 分`}</span>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="sub">同一期三种口径并排：随机等概率、评分最高、综合评分取优。
+              研究模型未证明具有预测优势，评分不是中奖概率。</div>
+          </div>
+        )}
         <button className="model-selector" onClick={() => setPickerOpen(true)}>
           <span>
             <strong>{model}</strong>
