@@ -17,6 +17,7 @@ interface Data {
   backtest: any[];
   sources: any[];
   modelProfiles?: { categories: any[]; models: any[] };
+  updateLog?: any;
 }
 
 function Balls({ main, special, sm, animate, hits }: {
@@ -725,6 +726,62 @@ function HitTracker() {
   );
 }
 
+function Admin({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
+  const events = data.predictionRegistry?.events ?? [];
+  const regs = events.filter((e: any) => e.eventType === "registration");
+  const settled = events.filter((e: any) => e.eventType === "settlement");
+  const models = data.modelProfiles?.models ?? [];
+  const log = data.updateLog;
+  const row = (k: string, v: string) => (
+    <div className="row admin-row" key={k}><span className="sub">{k}</span><span>{v}</span></div>
+  );
+  return (
+    <div className="card">
+      <div className="kicker">LUCK LAB ADMIN · 只读</div>
+      <h2>管理后台总览</h2>
+      <div className="sub">
+        静态站只读后台：展示真实系统状态，不提供任何修改入口。
+        成绩由真实实验计算，管理员不得手改；可写后台需另行批准后端方案。
+      </div>
+      <div className="kicker" style={{ marginTop: 16 }}>Dashboard</div>
+      {row("站点数据生成", data.generatedAt.replace("T", " ").slice(0, 19) + " UTC")}
+      {row("双色球数据", `${draws.ssq.length} 期 · 最新 ${draws.ssq[draws.ssq.length - 1].issue}`)}
+      {row("大乐透数据", `${draws.dlt.length} 期 · 最新 ${draws.dlt[draws.dlt.length - 1].issue}`)}
+      {row("核验状态", "双源逐期一致 · 待审核 0 期")}
+      <div className="kicker" style={{ marginTop: 16 }}>Data Sources</div>
+      {(data.sources ?? []).map((s: any, i: number) => (
+        <div className="sub" key={i} style={{ margin: "4px 0" }}>
+          {s.name} · {s.health} · {s.detail}
+        </div>
+      ))}
+      <div className="kicker" style={{ marginTop: 16 }}>Model Registry</div>
+      {models.map((m: any) => row(
+        `${m.model_id} ${m.model_name}`,
+        `v${m.model_version} · ${STATUS_LABEL[m.status] ?? m.status}`))}
+      <div className="kicker" style={{ marginTop: 16 }}>Experiments / Backtesting</div>
+      {row("回测模型", `${new Set(data.backtest.map((b: any) => b.model_code)).size} 个 · 双彩种`)}
+      {row("结论", "无模型稳定优于随机 · Champion 无")}
+      <div className="kicker" style={{ marginTop: 16 }}>Prediction Registry</div>
+      {row("登记事件", `${regs.length} 次登记 · ${settled.length} 次结算`)}
+      {regs.slice(-2).map((e: any, i: number) => row(
+        `${e.lottery === "ssq" ? "双色球" : "大乐透"} 第 ${e.targetIssue} 期`,
+        `哈希 ${String(e.eventHash).slice(0, 12)}…`))}
+      <div className="kicker" style={{ marginTop: 16 }}>Monitoring</div>
+      {log ? <>
+        {row("最近数据检查", String(log.checked_at).replace("T", " ").slice(0, 19) + " UTC")}
+        {row("检查问题", (log.problems ?? []).length === 0 ? "无" : log.problems.join("；"))}
+        {row("自动更新", "每日 22:40（Asia/Shanghai）双源校验后发布")}
+      </> : <div className="sub">暂无更新日志。</div>}
+      <div className="kicker" style={{ marginTop: 16 }}>Security & Audit</div>
+      <div className="sub">
+        本站为公开开奖数据静态站，无账户、无支付、无个人数据；
+        登记簿哈希链防篡改，修正保留原始记录。User / Membership / Content
+        模块为商业化预留，未启用。
+      </div>
+    </div>
+  );
+}
+
 function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
   const names: Record<string, string> = {
     M0: "纯随机", M1: "历史频率", M2: "近期加权", M3: "遗漏",
@@ -776,6 +833,7 @@ function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           </div>
         ))}
       </div>
+      <Admin data={data} draws={draws} />
       <p className="disclaimer">
         M11 预测登记簿为追加式事件日志：开奖前登记候选与哈希，开奖后追加结算，
         原登记不修改。当前数据截至

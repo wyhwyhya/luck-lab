@@ -16,7 +16,9 @@ try {
 } catch {
   // Profiles are authored in data/model-profiles.json (V2 Phase 2).
 }
-const out: any = { generatedAt: new Date().toISOString(), lotteries: {},
+let updateLog: any = null;
+try { updateLog = JSON.parse(readFileSync(root + "data/update-log.json", "utf-8")); } catch {}
+const out: any = { generatedAt: new Date().toISOString(), lotteries: {}, updateLog,
   candidates: state.candidates, candidateResults: state.candidateResults ?? [],
   predictionRegistry, modelProfiles,
   backtest: state.backtest, sources: state.sources };

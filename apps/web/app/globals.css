@@ -195,3 +195,6 @@ nav.topnav { display: none; }
 .meta-btn { background: none; border: none; padding: 0; font-size: 12px;
   color: var(--muted); cursor: pointer; }
 .meta-btn.on { color: var(--gold); }
+
+.admin-row { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.admin-row:last-child { border-bottom: none; }
