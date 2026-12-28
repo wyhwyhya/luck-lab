@@ -10,9 +10,15 @@ try {
 } catch {
   // Registry is created by scripts/prediction-registry.ts / after-draw.
 }
+let modelProfiles: any = { version: 1, categories: [], models: [] };
+try {
+  modelProfiles = JSON.parse(readFileSync(root + "data/model-profiles.json", "utf-8"));
+} catch {
+  // Profiles are authored in data/model-profiles.json (V2 Phase 2).
+}
 const out: any = { generatedAt: new Date().toISOString(), lotteries: {},
   candidates: state.candidates, candidateResults: state.candidateResults ?? [],
-  predictionRegistry,
+  predictionRegistry, modelProfiles,
   backtest: state.backtest, sources: state.sources };
 for (const code of ["ssq", "dlt"]) {
   const text = readFileSync(root + `data/exports/${code}_draws.csv`, "utf-8");

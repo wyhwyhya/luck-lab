@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   RULES, frequencies, omissions, structureSummary, uniformityTest,
-  generateCandidates, STRATEGY_MODEL, uniformCombinationCount,
-  type Draw, type LotteryCode, type Strategy, type Candidate,
+  generateCandidates, uniformCombinationCount,
+  type Draw, type LotteryCode, type Candidate,
 } from "../lib/core";
 
 type Tab = "home" | "ssq" | "gen" | "dlt" | "data";
@@ -16,6 +16,7 @@ interface Data {
   predictionRegistry?: { version: number; events: any[] };
   backtest: any[];
   sources: any[];
+  modelProfiles?: { categories: any[]; models: any[] };
 }
 
 function Balls({ main, special, sm, animate, hits }: {
@@ -242,23 +243,150 @@ function LotteryPage({ code, draws }: { code: LotteryCode; draws: Draw[] }) {
   );
 }
 
-const STRATEGIES: { code: Strategy; name: string; desc: string }[] = [
-  { code: "M11", name: "M11 正式引擎", desc: "均匀随机" },
-  { code: "A", name: "研究·综合统计", desc: "M7，未证明优势" },
-  { code: "B", name: "研究·均衡结构", desc: "M4，未证明优势" },
-  { code: "C", name: "研究·随机模拟", desc: "M6，未证明优势" },
-];
+const STATUS_LABEL: Record<string, string> = {
+  official: "正式引擎", baseline: "随机基准", research: "研究模型 · 未证明优势",
+};
+
+function backtestOf(data: Data, modelId: string, lotteryId: number) {
+  return (data.backtest ?? []).find(
+    (b: any) => b.model_code === modelId && b.lottery_id === lotteryId);
+}
+
+function ModelPicker({ data, current, onPick, onProfile, onClose }: {
+  data: Data; current: string;
+  onPick: (id: string) => void; onProfile: (id: string) => void; onClose: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("all");
+  const profiles = data.modelProfiles ?? { categories: [], models: [] };
+  const catLabel = (id: string) =>
+    profiles.categories.find((c: any) => c.id === id)?.label ?? id;
+  const list = profiles.models.filter((m: any) =>
+    (cat === "all" || m.model_type === cat) &&
+    (m.model_id + m.model_name + m.one_liner).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <strong>选择模型</strong>
+          <button className="sheet-close" onClick={onClose} aria-label="关闭">✕</button>
+        </div>
+        <input className="sheet-search" placeholder="搜索模型编号或名称"
+          value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="chips">
+          <button className={"chip" + (cat === "all" ? " on" : "")}
+            onClick={() => setCat("all")}>全部</button>
+          {profiles.categories.map((c: any) => (
+            <button key={c.id} className={"chip" + (cat === c.id ? " on" : "")}
+              onClick={() => setCat(c.id)}>{c.label}</button>
+          ))}
+        </div>
+        {list.length === 0 && <div className="sub">该分类暂无模型，后续新模型会在此接入。</div>}
+        {list.map((m: any) => {
+          const bt = backtestOf(data, m.model_id, 1);
+          return (
+            <div className="model-card" key={m.model_id}>
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <strong>{m.model_id} · {m.model_name}</strong>
+                <span className="tag">{STATUS_LABEL[m.status] ?? m.status}</span>
+              </div>
+              <div className="sub">v{m.model_version} · {catLabel(m.model_type)} · {m.one_liner}</div>
+              <div className="sub">
+                {bt
+                  ? `双色球倒推 ${bt.periods} 期 · 平均红球命中 ${bt.avg_main_hits.toFixed(3)} · 随机基准百分位 ${Math.round(bt.baseline_percentile * 100)}% · ${bt.conclusion}`
+                  : m.model_id === "M11"
+                    ? "正式引擎以预测登记簿前瞻验证，不做历史倒推成绩宣传。"
+                    : "暂无历史倒推成绩。"}
+              </div>
+              <div className="row" style={{ gap: 8, marginTop: 8 }}>
+                <button className="chip" onClick={() => onProfile(m.model_id)}>查看详情</button>
+                <button className={"chip" + (current === m.model_id ? " on" : "")}
+                  onClick={() => onPick(m.model_id)}>
+                  {current === m.model_id ? "使用中" : "使用模型"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ModelProfile({ data, modelId, onPick, onClose }: {
+  data: Data; modelId: string; onPick: (id: string) => void; onClose: () => void;
+}) {
+  const m = (data.modelProfiles?.models ?? []).find((x: any) => x.model_id === modelId);
+  if (!m) return null;
+  const catLabel = data.modelProfiles?.categories.find(
+    (c: any) => c.id === m.model_type)?.label ?? m.model_type;
+  const btSsq = backtestOf(data, modelId, 1);
+  const btDlt = backtestOf(data, modelId, 2);
+  const perf = (bt: any, name: string) => bt ? (
+    <div className="sub" key={name}>
+      {name}：倒推 {bt.periods} 期 / {bt.tickets} 注 · 平均主区命中 {bt.avg_main_hits.toFixed(3)}
+      · 随机基准百分位 {Math.round(bt.baseline_percentile * 100)}% · {bt.conclusion}
+    </div>
+  ) : <div className="sub" key={name}>{name}：暂无历史倒推成绩。</div>;
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <strong>MODEL PROFILE</strong>
+          <button className="sheet-close" onClick={onClose} aria-label="关闭">✕</button>
+        </div>
+        <h2 style={{ margin: "4px 0" }}>{m.model_id} · {m.model_name}</h2>
+        <div className="sub">
+          v{m.model_version} · {catLabel} · {STATUS_LABEL[m.status] ?? m.status}
+          · 支持双色球 / 大乐透 · 发布 {m.created_at}
+        </div>
+        <p className="profile-p">{m.model_description}</p>
+        <div className="kicker">RESEARCH FOUNDATION</div>
+        <p className="profile-p"><strong>已有理论：</strong>{m.research_basis.theory}</p>
+        <p className="profile-p"><strong>历史观察：</strong>{m.research_basis.observation}</p>
+        <p className="profile-p"><strong>模型假设：</strong>{m.research_basis.hypothesis}</p>
+        <p className="profile-p"><strong>未验证推测：</strong>{m.research_basis.unverified}</p>
+        <div className="kicker">INFERENCE LOGIC</div>
+        <ol className="profile-ol">
+          {m.inference_logic.map((s: string, i: number) => <li key={i}>{s}</li>)}
+        </ol>
+        {m.parameter_schema.length > 0 && (
+          <>
+            <div className="kicker">参数</div>
+            {m.parameter_schema.map((p: any) => (
+              <div className="sub" key={p.name}>{p.label}：默认 {p.default}</div>
+            ))}
+          </>
+        )}
+        <div className="kicker">数据使用</div>
+        <p className="profile-p">{m.data_usage}</p>
+        <div className="kicker">HISTORICAL PERFORMANCE</div>
+        {modelId === "M11"
+          ? <div className="sub">正式引擎不以历史倒推宣传成绩，以预测登记簿逐期前瞻结算为准。</div>
+          : <>{perf(btSsq, "双色球")}{perf(btDlt, "大乐透")}</>}
+        <div className="kicker">优势与局限</div>
+        {m.strengths.map((s: string, i: number) => <div className="sub" key={"s" + i}>＋ {s}</div>)}
+        {m.limitations.map((s: string, i: number) => <div className="sub" key={"l" + i}>－ {s}</div>)}
+        <button className="btn" style={{ marginTop: 16 }} onClick={() => onPick(modelId)}>
+          使用 {m.model_id} 生成
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
   const [code, setCode] = useState<LotteryCode>("ssq");
-  const [strategy, setStrategy] = useState<Strategy>("M11");
+  const [model, setModel] = useState("M11");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [profileId, setProfileId] = useState<string | null>(null);
   const [seed, setSeed] = useState(20261228);
   const [favs, setFavs] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
   });
   const cands: Candidate[] = useMemo(
-    () => generateCandidates(draws[code], RULES[code], STRATEGY_MODEL[strategy], 5, seed),
-    [draws, code, strategy, seed]);
+    () => generateCandidates(draws[code], RULES[code], model, 5, seed),
+    [draws, code, model, seed]);
   const last = draws[code][draws[code].length - 1];
   const registryEvents = data.predictionRegistry?.events ?? [];
   const settledIds = new Set(
@@ -303,7 +431,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
         <div className="kicker">候选生成</div>
         <h2>{RULES[code].name} · 第 {Number(last.issue) + 1} 期</h2>
         <div className="sub">
-          {strategy === "M11"
+          {model === "M11"
             ? `正式引擎：全部合法组合等概率 · 本次种子 ${seed} · 临时生成不写入登记簿`
             : `研究模型：训练数据全历史 ${draws[code].length} 期 · 种子 ${seed} · 未证明具有预测优势，评分不是中奖概率`}
         </div>
@@ -313,16 +441,17 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
               onClick={() => setCode(c)}>{RULES[c].name}</button>
           ))}
         </div>
-        <div className="chips">
-          {STRATEGIES.map((s) => (
-            <button key={s.code} className={"chip" + (strategy === s.code ? " on" : "")}
-              onClick={() => setStrategy(s.code)}>{s.name}</button>
-          ))}
-        </div>
+        <button className="model-selector" onClick={() => setPickerOpen(true)}>
+          <span>
+            <strong>{model}</strong>
+            {" · "}{(data.modelProfiles?.models ?? []).find((m: any) => m.model_id === model)?.model_name ?? ""}
+          </span>
+          <span className="tag">{model === "M11" ? "正式引擎" : "研究模型 · 未证明优势"} ▾</span>
+        </button>
         {cands.map((c, i) => {
           const key = `${code}-${c.main.join("-")}+${c.special.join("-")}`;
           return (
-            <div className="cand" key={`${seed}-${strategy}-${i}`}>
+            <div className="cand" key={`${seed}-${model}-${i}`}>
               <div className="row">
                 <Balls main={c.main} special={c.special} animate />
                 <button className={"fav" + (favs.includes(key) ? " on" : "")}
@@ -347,10 +476,21 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
             crypto.getRandomValues(values);
             setSeed(values[0]);
           }}>
-            {strategy === "M11" ? "重新随机生成（不登记）" : "重新生成研究候选"}
+            {model === "M11" ? "重新随机生成（不登记）" : "重新生成研究候选"}
           </button>
         </div>
       </div>
+      {pickerOpen && (
+        <ModelPicker data={data} current={model}
+          onPick={(id) => { setModel(id); setPickerOpen(false); }}
+          onProfile={(id) => setProfileId(id)}
+          onClose={() => setPickerOpen(false)} />
+      )}
+      {profileId && (
+        <ModelProfile data={data} modelId={profileId}
+          onPick={(id) => { setModel(id); setProfileId(null); setPickerOpen(false); }}
+          onClose={() => setProfileId(null)} />
+      )}
       <p className="disclaimer">
         M11 是唯一正式引擎。研究策略未证明具有预测优势，仅供复盘；
         每注合法组合的理论中奖概率相同，临时生成不会改变已登记预测。
