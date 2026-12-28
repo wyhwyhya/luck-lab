@@ -19,6 +19,7 @@ interface Data {
   modelProfiles?: { categories: any[]; models: any[] };
   updateLog?: any;
   m01TopSummary?: any;
+  researchRegistry?: any[];
 }
 
 function Balls({ main, special, sm, animate, hits }: {
@@ -509,6 +510,34 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           <div className="sub">暂无待结算登记；自动更新会在开奖后结算并登记下一期。</div>
         )}
       </div>
+      {(() => {
+        const rev = data.researchRegistry ?? [];
+        const settled = new Set(rev.filter((e: any) =>
+          e.eventType === "research-settlement").map((e: any) => e.registrationId));
+        const pend = [...rev].reverse().find((e: any) =>
+          e.eventType === "research-registration" && e.lottery === code && !settled.has(e.id));
+        if (!pend) return null;
+        return (
+          <div className="card">
+            <div className="kicker">M01-TOP 研究登记（前瞻验证）</div>
+            <div className="sub">
+              第 {pend.targetIssue} 期 Top-5 · 开奖前登记 · {pend.coverage} ·
+              研究模型，未证明具有预测优势<br />
+              登记时间 {pend.registeredAt} · 哈希 {pend.eventHash.slice(0, 12)}…
+            </div>
+            {pend.candidates.map((c: any, i: number) => (
+              <div className="cand" key={i}>
+                <Balls main={c.main} special={c.special} />
+                <div className="cand-meta">
+                  <span>#{i + 1} · M01-TOP v{pend.modelVersion}</span>
+                  <span>评分 {c.score}</span>
+                  <span>待开奖结算</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
       <div className="card">
         <div className="kicker">候选生成</div>
         <h2>{RULES[code].name} · 第 {Number(last.issue) + 1} 期</h2>
