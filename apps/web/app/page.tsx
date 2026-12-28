@@ -24,17 +24,32 @@ function Balls({ main, special, sm, animate, hits }: {
 }) {
   const cls = (base: string, hit?: boolean) =>
     base + (sm ? " sm" : "") + (hits ? (hit ? " hit" : " miss") : "");
+  // Slot-machine reel: a vertical strip of numbers rolls inside the ball
+  // and settles on the final value. Display only; generation already done.
+  const reel = (n: number, idx: number, max: number) => {
+    const steps = 12 + idx * 2;
+    const seq = Array.from({ length: steps }, (_, k) =>
+      k === steps - 1 ? n : ((n * 7 + idx * 13 + k * 11) % max) + 1);
+    return (
+      <span className="reel" style={{
+        animationDuration: `${0.85 + idx * 0.22}s`,
+        ["--reel-end" as any]: `calc(-1 * ${steps - 1} * var(--bs))`,
+      }}>
+        {seq.map((v, k) => <span key={k} className="reel-num">{fmt(v)}</span>)}
+      </span>
+    );
+  };
+  const ball = (n: number, i: number, specialBall: boolean) => (
+    <span key={n} className={cls(specialBall ? "ball special" : "ball",
+      specialBall ? hits?.special.includes(n) : hits?.main.includes(n))}>
+      {animate ? reel(n, i, specialBall ? 16 : 35) : fmt(n)}
+    </span>
+  );
   return (
     <span className={"balls" + (animate ? " animate" : "")}>
-      {main.map((n, i) => (
-        <span key={n} className={cls("ball", hits?.main.includes(n))}
-          style={animate ? { animationDelay: `${i * 140}ms` } : undefined}>{fmt(n)}</span>
-      ))}
+      {main.map((n, i) => ball(n, i, false))}
       <span className="plus">+</span>
-      {special.map((n, i) => (
-        <span key={n} className={cls("ball special", hits?.special.includes(n))}
-          style={animate ? { animationDelay: `${(main.length + i) * 140}ms` } : undefined}>{fmt(n)}</span>
-      ))}
+      {special.map((n, i) => ball(n, main.length + i, true))}
     </span>
   );
 }
