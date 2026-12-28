@@ -1,0 +1,1373 @@
+{
+  "model": "M01-TOP",
+  "version": "1.0.0",
+  "params": {
+    "alpha": 0.3,
+    "beta": 0.3,
+    "gamma": 0.2,
+    "halfLife": 100,
+    "lambda": 0.1,
+    "structureWeight": 0.2
+  },
+  "protocol": "docs/M01-TOP-PHASE-B-PROTOCOL.md",
+  "generatedAt": "2026-12-28T08:13:26.401Z",
+  "lotteries": {
+    "ssq": {
+      "full": {
+        "label": "full walk-forward",
+        "periods": 3046,
+        "byK": {
+          "1": {
+            "periods": 3046,
+            "tickets": 3046,
+            "avgMainHits": 1.1168745896257386,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.025965498716647772,
+            "nullSe": 0.015723931240057484,
+            "z": 1.651336317885911,
+            "pTwoSided": 0.09866988528172915,
+            "bootstrapCi95": [
+              -0.006536142780397847,
+              0.05682564316838576
+            ],
+            "avgSpecialHits": 0.06434668417596848,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.0018466841759684771,
+            "specialZ": 0.42104831182772035,
+            "mainHitsDist": [
+              795,
+              1311,
+              743,
+              183,
+              14,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 185,
+              "五等奖": 23,
+              "四等奖": 1
+            },
+            "avgUniqueMainNumbers": 6,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 3046,
+            "tickets": 15230,
+            "avgMainHits": 1.112934996717006,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.02202590580791508,
+            "nullSe": 0.014335858883389622,
+            "z": 1.5364203838135992,
+            "pTwoSided": 0.12443534435352421,
+            "bootstrapCi95": [
+              -0.006995761953082783,
+              0.05058795439622701
+            ],
+            "avgSpecialHits": 0.0629021667760998,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.0004021667760998049,
+            "specialZ": 0.11028807491393802,
+            "mainHitsDist": [
+              3996,
+              6555,
+              3726,
+              869,
+              84,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 913,
+              "五等奖": 119,
+              "四等奖": 5
+            },
+            "avgUniqueMainNumbers": 8.201904136572555,
+            "avgPairwiseMainOverlap": 4.964412344057777
+          },
+          "10": {
+            "periods": 3046,
+            "tickets": 30460,
+            "avgMainHits": 1.114806303348654,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.02389721243956311,
+            "nullSe": 0.013894689506961499,
+            "z": 1.7198809968074609,
+            "pTwoSided": 0.08545400320859531,
+            "bootstrapCi95": [
+              -0.005419924789589743,
+              0.0520324717960957
+            ],
+            "avgSpecialHits": 0.06506894287590283,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.002568942875902827,
+            "specialZ": 0.7608110145115384,
+            "mainHitsDist": [
+              7939,
+              13195,
+              7404,
+              1735,
+              186,
+              1,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 1880,
+              "五等奖": 272,
+              "四等奖": 9
+            },
+            "avgUniqueMainNumbers": 9.374917925147734,
+            "avgPairwiseMainOverlap": 4.804712920405653
+          },
+          "50": {
+            "periods": 3046,
+            "tickets": 152300,
+            "avgMainHits": 1.1136966513460276,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.02278756043693675,
+            "nullSe": 0.012951853557947732,
+            "z": 1.7594053495882422,
+            "pTwoSided": 0.07850859306168845,
+            "bootstrapCi95": [
+              -0.001440935951769728,
+              0.04862472393004236
+            ],
+            "avgSpecialHits": 0.06451739986868024,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.002017399868680242,
+            "specialZ": 0.7067939748144605,
+            "mainHitsDist": [
+              39626,
+              66497,
+              36432,
+              8746,
+              978,
+              21,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 9303,
+              "五等奖": 1393,
+              "四等奖": 72,
+              "三等奖": 2
+            },
+            "avgUniqueMainNumbers": 13.128036769533814,
+            "avgPairwiseMainOverlap": 4.389452878984832
+          }
+        },
+        "rankBands": {
+          "rank1": 1.1168745896257386,
+          "rank2-5": 1.1119500984898227,
+          "rank6-10": 1.116677609980302,
+          "rank11-50": 1.113419238345371
+        }
+      },
+      "locked": {
+        "label": "historical locked set",
+        "periods": 746,
+        "byK": {
+          "1": {
+            "periods": 746,
+            "tickets": 746,
+            "avgMainHits": 1.1219839142091153,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.031074823300024423,
+            "nullSe": 0.03177288652981684,
+            "z": 0.9780295935927216,
+            "pTwoSided": 0.3280596816065411,
+            "bootstrapCi95": [
+              -0.03192785766512236,
+              0.09541798683889773
+            ],
+            "avgSpecialHits": 0.06166219839142091,
+            "theorySpecial": 0.0625,
+            "excessSpecial": -0.000837801608579089,
+            "specialZ": -0.094533330056178,
+            "mainHitsDist": [
+              192,
+              330,
+              168,
+              53,
+              3,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 44,
+              "五等奖": 5
+            },
+            "avgUniqueMainNumbers": 6,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 746,
+            "tickets": 3730,
+            "avgMainHits": 1.1024128686327077,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.011503777723616881,
+            "nullSe": 0.02857541699360356,
+            "z": 0.4025760228168126,
+            "pTwoSided": 0.687260238396336,
+            "bootstrapCi95": [
+              -0.043724104313916504,
+              0.06753594930538612
+            ],
+            "avgSpecialHits": 0.05844504021447721,
+            "theorySpecial": 0.0625,
+            "excessSpecial": -0.0040549597855227895,
+            "specialZ": -0.5183569894992744,
+            "mainHitsDist": [
+              994,
+              1620,
+              880,
+              212,
+              24,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 211,
+              "五等奖": 27,
+              "四等奖": 2
+            },
+            "avgUniqueMainNumbers": 8.427613941018766,
+            "avgPairwiseMainOverlap": 4.827077747989276
+          },
+          "10": {
+            "periods": 746,
+            "tickets": 7460,
+            "avgMainHits": 1.1076407506702413,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.01673165976115043,
+            "nullSe": 0.027673688814685207,
+            "z": 0.6046053301095037,
+            "pTwoSided": 0.54544115465771,
+            "bootstrapCi95": [
+              -0.03661954667316579,
+              0.06981476968072141
+            ],
+            "avgSpecialHits": 0.060857908847184984,
+            "theorySpecial": 0.0625,
+            "excessSpecial": -0.0016420911528150159,
+            "specialZ": -0.22315763500977673,
+            "mainHitsDist": [
+              1946,
+              3294,
+              1742,
+              427,
+              51,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 434,
+              "五等奖": 67,
+              "四等奖": 2
+            },
+            "avgUniqueMainNumbers": 9.556300268096514,
+            "avgPairwiseMainOverlap": 4.68334822758415
+          },
+          "50": {
+            "periods": 746,
+            "tickets": 37300,
+            "avgMainHits": 1.1042627345844505,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.013353643675359628,
+            "nullSe": 0.025721683041166753,
+            "z": 0.5191590166937186,
+            "pTwoSided": 0.6036498225739919,
+            "bootstrapCi95": [
+              -0.03782598098951976,
+              0.06279064099439433
+            ],
+            "avgSpecialHits": 0.06195710455764075,
+            "theorySpecial": 0.0625,
+            "excessSpecial": -0.000542895442359248,
+            "specialZ": -0.08741789119609988,
+            "mainHitsDist": [
+              9830,
+              16474,
+              8597,
+              2087,
+              300,
+              12,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 2182,
+              "五等奖": 380,
+              "四等奖": 35,
+              "三等奖": 1
+            },
+            "avgUniqueMainNumbers": 12.784182305630027,
+            "avgPairwiseMainOverlap": 4.273644471193301
+          }
+        },
+        "rankBands": {
+          "rank1": 1.1219839142091153,
+          "rank2-5": 1.0975201072386058,
+          "rank6-10": 1.1128686327077748,
+          "rank11-50": 1.1034182305630027
+        }
+      },
+      "pre2014": {
+        "label": "target year < 2014",
+        "periods": 1093,
+        "byK": {
+          "1": {
+            "periods": 1093,
+            "tickets": 1093,
+            "avgMainHits": 1.0850869167429094,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": -0.005822174166181471,
+            "nullSe": 0.026249195928149536,
+            "z": -0.221803905236495,
+            "pTwoSided": 0.8244666122597091,
+            "bootstrapCi95": [
+              -0.0570573068285801,
+              0.04449804541295758
+            ],
+            "avgSpecialHits": 0.06678865507776761,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.004288655077767614,
+            "specialZ": 0.5857409036608331,
+            "mainHitsDist": [
+              295,
+              470,
+              273,
+              50,
+              5,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 70,
+              "五等奖": 8
+            },
+            "avgUniqueMainNumbers": 6,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 1093,
+            "tickets": 5465,
+            "avgMainHits": 1.09807868252516,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.007169591616069226,
+            "nullSe": 0.023908350662677914,
+            "z": 0.2998781353521514,
+            "pTwoSided": 0.7642702410304287,
+            "bootstrapCi95": [
+              -0.03766114946352813,
+              0.052183315312317693
+            ],
+            "avgSpecialHits": 0.06312900274473925,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.000629002744739246,
+            "specialZ": 0.10253434511869505,
+            "mainHitsDist": [
+              1457,
+              2344,
+              1360,
+              279,
+              25,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 330,
+              "五等奖": 40
+            },
+            "avgUniqueMainNumbers": 8.241537053979872,
+            "avgPairwiseMainOverlap": 4.954345837145468
+          },
+          "10": {
+            "periods": 1093,
+            "tickets": 10930,
+            "avgMainHits": 1.102836230558097,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.011927139649006158,
+            "nullSe": 0.023167147170382263,
+            "z": 0.514829882215893,
+            "pTwoSided": 0.6066718730954144,
+            "bootstrapCi95": [
+              -0.03436746236380254,
+              0.05895367212842065
+            ],
+            "avgSpecialHits": 0.0655992680695334,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.003099268069533395,
+            "specialZ": 0.5466343318174508,
+            "mainHitsDist": [
+              2880,
+              4736,
+              2682,
+              575,
+              56,
+              1,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 683,
+              "五等奖": 86,
+              "四等奖": 3
+            },
+            "avgUniqueMainNumbers": 9.413540713632205,
+            "avgPairwiseMainOverlap": 4.794307207481962
+          },
+          "50": {
+            "periods": 1093,
+            "tickets": 54650,
+            "avgMainHits": 1.1009332113449222,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.01002412043583134,
+            "nullSe": 0.021615579541481907,
+            "z": 0.4637451619834808,
+            "pTwoSided": 0.6428303628018246,
+            "bootstrapCi95": [
+              -0.03169591616069192,
+              0.053134824918905595
+            ],
+            "avgSpecialHits": 0.06420860018298262,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.0017086001829826197,
+            "specialZ": 0.3553305184449617,
+            "mainHitsDist": [
+              14362,
+              23961,
+              13093,
+              2922,
+              307,
+              5,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 3321,
+              "五等奖": 463,
+              "四等奖": 21
+            },
+            "avgUniqueMainNumbers": 13.058554437328453,
+            "avgPairwiseMainOverlap": 4.387576600631102
+          }
+        },
+        "rankBands": {
+          "rank1": 1.0850869167429094,
+          "rank2-5": 1.1013266239707227,
+          "rank6-10": 1.107593778591034,
+          "rank11-50": 1.1004574565416285
+        }
+      },
+      "post2014": {
+        "label": "target year >= 2014",
+        "periods": 1953,
+        "byK": {
+          "1": {
+            "periods": 1953,
+            "tickets": 1953,
+            "avgMainHits": 1.1346646185355862,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.04375552762649537,
+            "nullSe": 0.01963699203016261,
+            "z": 2.2282194523115586,
+            "pTwoSided": 0.025865797586471784,
+            "bootstrapCi95": [
+              0.004329004329004943,
+              0.08420611646417893
+            ],
+            "avgSpecialHits": 0.0629800307219662,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.00048003072196620145,
+            "specialZ": 0.08763841367493568,
+            "mainHitsDist": [
+              500,
+              841,
+              470,
+              133,
+              9,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 115,
+              "五等奖": 15,
+              "四等奖": 1
+            },
+            "avgUniqueMainNumbers": 6,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 1953,
+            "tickets": 9765,
+            "avgMainHits": 1.1212493599590374,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.030340269049946578,
+            "nullSe": 0.017913368049569018,
+            "z": 1.693722194843004,
+            "pTwoSided": 0.09031802616967433,
+            "bootstrapCi95": [
+              -0.004477959316668798,
+              0.06495368430852269
+            ],
+            "avgSpecialHits": 0.06277521761392729,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.00027521761392729216,
+            "specialZ": 0.06069917514960964,
+            "mainHitsDist": [
+              2539,
+              4211,
+              2366,
+              590,
+              59,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 583,
+              "五等奖": 79,
+              "四等奖": 5
+            },
+            "avgUniqueMainNumbers": 8.179723502304148,
+            "avgPairwiseMainOverlap": 4.970046082949317
+          },
+          "10": {
+            "periods": 1953,
+            "tickets": 19530,
+            "avgMainHits": 1.121505376344086,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.030596285434995263,
+            "nullSe": 0.01736438360170251,
+            "z": 1.7620139094367515,
+            "pTwoSided": 0.0780668553955115,
+            "bootstrapCi95": [
+              -0.0019177954661823537,
+              0.06582414001768835
+            ],
+            "avgSpecialHits": 0.0647721454173067,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.0022721454173067063,
+            "specialZ": 0.5405966701424688,
+            "mainHitsDist": [
+              5059,
+              8459,
+              4722,
+              1160,
+              130,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 1197,
+              "五等奖": 186,
+              "四等奖": 6
+            },
+            "avgUniqueMainNumbers": 9.353302611367127,
+            "avgPairwiseMainOverlap": 4.810536496558002
+          },
+          "50": {
+            "periods": 1953,
+            "tickets": 97650,
+            "avgMainHits": 1.1208397337429596,
+            "theoryMain": 1.0909090909090908,
+            "excessMain": 0.029930642833868815,
+            "nullSe": 0.01617755302952518,
+            "z": 1.850134119742539,
+            "pTwoSided": 0.06429409814296339,
+            "bootstrapCi95": [
+              -0.004303868174835813,
+              0.06303868174835918
+            ],
+            "avgSpecialHits": 0.06469022017409114,
+            "theorySpecial": 0.0625,
+            "excessSpecial": 0.002190220174091137,
+            "specialZ": 0.6176172921444874,
+            "mainHitsDist": [
+              25264,
+              42536,
+              23339,
+              5824,
+              671,
+              16,
+              0
+            ],
+            "prizeCounts": {
+              "六等奖": 5982,
+              "五等奖": 930,
+              "四等奖": 51,
+              "三等奖": 2
+            },
+            "avgUniqueMainNumbers": 13.166922683051716,
+            "avgPairwiseMainOverlap": 4.390502941576013
+          }
+        },
+        "rankBands": {
+          "rank1": 1.1346646185355862,
+          "rank2-5": 1.1178955453149002,
+          "rank6-10": 1.1217613927291346,
+          "rank11-50": 1.120673323092678
+        }
+      }
+    },
+    "dlt": {
+      "full": {
+        "label": "full walk-forward",
+        "periods": 2466,
+        "byK": {
+          "1": {
+            "periods": 2466,
+            "tickets": 2466,
+            "avgMainHits": 0.7627737226277372,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.04848800834202294,
+            "nullSe": 0.014800869179922566,
+            "z": 3.276024384283938,
+            "pTwoSided": 0.001052914505576652,
+            "bootstrapCi95": [
+              0.01888541304599674,
+              0.08133472367048943
+            ],
+            "avgSpecialHits": 0.33414436334144365,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.0008110300081103361,
+            "specialZ": 0.08014585244561435,
+            "mainHitsDist": [
+              1036,
+              1037,
+              339,
+              50,
+              4,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 179,
+              "五等奖": 3,
+              "六等奖": 13,
+              "四等奖": 1
+            },
+            "avgUniqueMainNumbers": 5,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 2466,
+            "tickets": 12330,
+            "avgMainHits": 0.7631792376317924,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.048893523346078105,
+            "nullSe": 0.01416495558119127,
+            "z": 3.451724438232666,
+            "pTwoSided": 0.0005571119172411709,
+            "bootstrapCi95": [
+              0.018804310045185697,
+              0.07817170663885886
+            ],
+            "avgSpecialHits": 0.33933495539334957,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.006001622060016254,
+            "specialZ": 0.7675693807751884,
+            "mainHitsDist": [
+              5200,
+              5135,
+              1729,
+              247,
+              19,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 865,
+              "六等奖": 89,
+              "五等奖": 13,
+              "四等奖": 7
+            },
+            "avgUniqueMainNumbers": 5.953771289537713,
+            "avgPairwiseMainOverlap": 4.549553933495536
+          },
+          "10": {
+            "periods": 2466,
+            "tickets": 24660,
+            "avgMainHits": 0.7633414436334144,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.04905572934770008,
+            "nullSe": 0.013853410270365489,
+            "z": 3.5410580059581145,
+            "pTwoSided": 0.0003986085831018116,
+            "bootstrapCi95": [
+              0.022291739080060723,
+              0.07752288263237192
+            ],
+            "avgSpecialHits": 0.3378345498783455,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.004501216545012177,
+            "specialZ": 0.6286763678896319,
+            "mainHitsDist": [
+              10370,
+              10310,
+              3461,
+              484,
+              35,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 1741,
+              "六等奖": 178,
+              "五等奖": 27,
+              "四等奖": 14
+            },
+            "avgUniqueMainNumbers": 6.679237631792376,
+            "avgPairwiseMainOverlap": 4.409858520320821
+          },
+          "50": {
+            "periods": 2466,
+            "tickets": 123300,
+            "avgMainHits": 0.7618410381184104,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.04755532383269612,
+            "nullSe": 0.012995325205945287,
+            "z": 3.659417758236618,
+            "pTwoSided": 0.0002528550784384187,
+            "bootstrapCi95": [
+              0.0203614876607577,
+              0.07463561580349906
+            ],
+            "avgSpecialHits": 0.3391889699918897,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.0058556366585563735,
+            "specialZ": 0.9775073647112472,
+            "mainHitsDist": [
+              51946,
+              51409,
+              17433,
+              2388,
+              124,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 8633,
+              "六等奖": 944,
+              "五等奖": 108,
+              "四等奖": 34,
+              "三等奖": 1
+            },
+            "avgUniqueMainNumbers": 9.341849148418492,
+            "avgPairwiseMainOverlap": 3.9981190724464946
+          }
+        },
+        "rankBands": {
+          "rank1": 0.7627737226277372,
+          "rank2-5": 0.7632806163828062,
+          "rank6-10": 0.7635036496350365,
+          "rank11-50": 0.7614659367396593
+        }
+      },
+      "locked": {
+        "label": "historical locked set",
+        "periods": 666,
+        "byK": {
+          "1": {
+            "periods": 666,
+            "tickets": 666,
+            "avgMainHits": 0.6636636636636637,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.05062205062205061,
+            "nullSe": 0.02848043652960349,
+            "z": -1.777432398883086,
+            "pTwoSided": 0.07549702558335869,
+            "bootstrapCi95": [
+              -0.10467610467610497,
+              0.004933504933504948
+            ],
+            "avgSpecialHits": 0.34234234234234234,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.009009009009009028,
+            "specialZ": 0.46265976057363767,
+            "mainHitsDist": [
+              312,
+              274,
+              72,
+              8,
+              0,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 37,
+              "六等奖": 2
+            },
+            "avgUniqueMainNumbers": 5,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 666,
+            "tickets": 3330,
+            "avgMainHits": 0.6675675675675675,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.04671814671814678,
+            "nullSe": 0.0262450148096689,
+            "z": -1.78007698059806,
+            "pTwoSided": 0.07506326366054239,
+            "bootstrapCi95": [
+              -0.09806949806949833,
+              0.0049335049335049895
+            ],
+            "avgSpecialHits": 0.342042042042042,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.008708708708708712,
+            "specialZ": 0.5252117013921144,
+            "mainHitsDist": [
+              1566,
+              1350,
+              370,
+              43,
+              1,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 173,
+              "六等奖": 16,
+              "四等奖": 1,
+              "五等奖": 1
+            },
+            "avgUniqueMainNumbers": 6.714714714714715,
+            "avgPairwiseMainOverlap": 4.192042042042041
+          },
+          "10": {
+            "periods": 666,
+            "tickets": 6660,
+            "avgMainHits": 0.669069069069069,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.04521664521664526,
+            "nullSe": 0.025426651206009527,
+            "z": -1.778316965545129,
+            "pTwoSided": 0.07535171260580054,
+            "bootstrapCi95": [
+              -0.09551694551694573,
+              0.005233805233805262
+            ],
+            "avgSpecialHits": 0.33588588588588586,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.002552552552552545,
+            "specialZ": 0.16242906879673266,
+            "mainHitsDist": [
+              3126,
+              2699,
+              750,
+              83,
+              2,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 365,
+              "六等奖": 26,
+              "四等奖": 1,
+              "五等奖": 4
+            },
+            "avgUniqueMainNumbers": 7.74024024024024,
+            "avgPairwiseMainOverlap": 4.0335669002335575
+          },
+          "50": {
+            "periods": 666,
+            "tickets": 33300,
+            "avgMainHits": 0.671021021021021,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.04326469326469329,
+            "nullSe": 0.023810929443523397,
+            "z": -1.817009846982741,
+            "pTwoSided": 0.06921549236166769,
+            "bootstrapCi95": [
+              -0.08845988845988868,
+              0.0015701415701415936
+            ],
+            "avgSpecialHits": 0.33474474474474475,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.001411411411411434,
+            "specialZ": 0.10281582866765591,
+            "mainHitsDist": [
+              15570,
+              13544,
+              3769,
+              405,
+              12,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 1730,
+              "六等奖": 159,
+              "四等奖": 5,
+              "五等奖": 11
+            },
+            "avgUniqueMainNumbers": 11.42042042042042,
+            "avgPairwiseMainOverlap": 3.6835484464055948
+          }
+        },
+        "rankBands": {
+          "rank1": 0.6636636636636637,
+          "rank2-5": 0.6685435435435435,
+          "rank6-10": 0.6705705705705706,
+          "rank11-50": 0.671509009009009
+        }
+      },
+      "pre2014": {
+        "label": "target year < 2014",
+        "periods": 514,
+        "byK": {
+          "1": {
+            "periods": 514,
+            "tickets": 514,
+            "avgMainHits": 0.9961089494163424,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.2818232351306281,
+            "nullSe": 0.03241919276001851,
+            "z": 8.693098474623067,
+            "pTwoSided": 0,
+            "bootstrapCi95": [
+              0.20789327404113597,
+              0.35380767092829407
+            ],
+            "avgSpecialHits": 0.3151750972762646,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": -0.018158236057068733,
+            "specialZ": -0.8192242700685014,
+            "mainHitsDist": [
+              159,
+              227,
+              101,
+              25,
+              2,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 57,
+              "五等奖": 1,
+              "六等奖": 6,
+              "四等奖": 1
+            },
+            "avgUniqueMainNumbers": 5,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 514,
+            "tickets": 2570,
+            "avgMainHits": 0.9875486381322958,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.27326292384658146,
+            "nullSe": 0.03118845833405107,
+            "z": 8.761668208147285,
+            "pTwoSided": 0,
+            "bootstrapCi95": [
+              0.1985547526403566,
+              0.3429127292940519
+            ],
+            "avgSpecialHits": 0.34124513618677044,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.007911802853437122,
+            "specialZ": 0.4675487081453203,
+            "mainHitsDist": [
+              813,
+              1104,
+              533,
+              112,
+              8,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 284,
+              "六等奖": 37,
+              "五等奖": 5,
+              "四等奖": 3
+            },
+            "avgUniqueMainNumbers": 5.791828793774319,
+            "avgPairwiseMainOverlap": 4.6009727626459105
+          },
+          "10": {
+            "periods": 514,
+            "tickets": 5140,
+            "avgMainHits": 0.9875486381322958,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.27326292384658146,
+            "nullSe": 0.030517163808094074,
+            "z": 8.954401056565548,
+            "pTwoSided": 0,
+            "bootstrapCi95": [
+              0.20264035575319744,
+              0.34310728182323497
+            ],
+            "avgSpecialHits": 0.343579766536965,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.010246433203631666,
+            "specialZ": 0.6492314542749568,
+            "mainHitsDist": [
+              1607,
+              2231,
+              1077,
+              209,
+              16,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 567,
+              "六等奖": 73,
+              "五等奖": 10,
+              "四等奖": 8
+            },
+            "avgUniqueMainNumbers": 6.2412451361867705,
+            "avgPairwiseMainOverlap": 4.457630782533505
+          },
+          "50": {
+            "periods": 514,
+            "tickets": 25700,
+            "avgMainHits": 0.9792607003891051,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": 0.26497498610339076,
+            "nullSe": 0.028757713977286454,
+            "z": 9.214049013515973,
+            "pTwoSided": 0,
+            "bootstrapCi95": [
+              0.20061700944969496,
+              0.33139521956642576
+            ],
+            "avgSpecialHits": 0.34443579766536964,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.011102464332036321,
+            "specialZ": 0.8351759722442497,
+            "mainHitsDist": [
+              8177,
+              11057,
+              5349,
+              1056,
+              61,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 2790,
+              "六等奖": 395,
+              "五等奖": 50,
+              "四等奖": 18,
+              "三等奖": 1
+            },
+            "avgUniqueMainNumbers": 8.416342412451362,
+            "avgPairwiseMainOverlap": 4.06795521321369
+          }
+        },
+        "rankBands": {
+          "rank1": 0.9961089494163424,
+          "rank2-5": 0.9854085603112841,
+          "rank6-10": 0.9875486381322958,
+          "rank11-50": 0.9771887159533074
+        }
+      },
+      "post2014": {
+        "label": "target year >= 2014",
+        "periods": 1952,
+        "byK": {
+          "1": {
+            "periods": 1952,
+            "tickets": 1952,
+            "avgMainHits": 0.7013319672131147,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.012953747072599553,
+            "nullSe": 0.016635806090478905,
+            "z": -0.7786666304083282,
+            "pTwoSided": 0.43617597973820565,
+            "bootstrapCi95": [
+              -0.046765222482432416,
+              0.018808548009366974
+            ],
+            "avgSpecialHits": 0.3391393442622951,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.005806010928961769,
+            "specialZ": 0.5104642695545053,
+            "mainHitsDist": [
+              877,
+              810,
+              238,
+              25,
+              2,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 122,
+              "六等奖": 7,
+              "五等奖": 2
+            },
+            "avgUniqueMainNumbers": 5,
+            "avgPairwiseMainOverlap": null
+          },
+          "5": {
+            "periods": 1952,
+            "tickets": 9760,
+            "avgMainHits": 0.7040983606557377,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.010187353629976581,
+            "nullSe": 0.01589907360412778,
+            "z": -0.6407513974481948,
+            "pTwoSided": 0.5216840841703021,
+            "bootstrapCi95": [
+              -0.04102751756440268,
+              0.022087236533957548
+            ],
+            "avgSpecialHits": 0.33883196721311476,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.005498633879781445,
+            "specialZ": 0.6237261208763482,
+            "mainHitsDist": [
+              4387,
+              4031,
+              1196,
+              135,
+              11,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 581,
+              "六等奖": 52,
+              "五等奖": 8,
+              "四等奖": 4
+            },
+            "avgUniqueMainNumbers": 5.996413934426229,
+            "avgPairwiseMainOverlap": 4.5360143442623
+          },
+          "10": {
+            "periods": 1952,
+            "tickets": 19520,
+            "avgMainHits": 0.7043032786885246,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.009982435597189698,
+            "nullSe": 0.015547392364024096,
+            "z": -0.6420649433334278,
+            "pTwoSided": 0.5208308853055681,
+            "bootstrapCi95": [
+              -0.040822599531615524,
+              0.02198477751756397
+            ],
+            "avgSpecialHits": 0.3363217213114754,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.002988387978142104,
+            "specialZ": 0.3719709190452668,
+            "mainHitsDist": [
+              8763,
+              8079,
+              2384,
+              275,
+              19,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 1174,
+              "六等奖": 105,
+              "五等奖": 17,
+              "四等奖": 6
+            },
+            "avgUniqueMainNumbers": 6.794569672131147,
+            "avgPairwiseMainOverlap": 4.397279143898026
+          },
+          "50": {
+            "periods": 1952,
+            "tickets": 97600,
+            "avgMainHits": 0.7045901639344262,
+            "theoryMain": 0.7142857142857143,
+            "excessMain": -0.009695550351288107,
+            "nullSe": 0.014566529011864865,
+            "z": -0.665604712240699,
+            "pTwoSided": 0.5056636528961891,
+            "bootstrapCi95": [
+              -0.036959894613583094,
+              0.02068354800936738
+            ],
+            "avgSpecialHits": 0.33780737704918035,
+            "theorySpecial": 0.3333333333333333,
+            "excessSpecial": 0.004474043715847031,
+            "specialZ": 0.6668192455985074,
+            "mainHitsDist": [
+              43769,
+              40352,
+              12084,
+              1332,
+              63,
+              0
+            ],
+            "prizeCounts": {
+              "七等奖": 5843,
+              "六等奖": 549,
+              "五等奖": 58,
+              "四等奖": 16
+            },
+            "avgUniqueMainNumbers": 9.585553278688524,
+            "avgPairwiseMainOverlap": 3.979729842756774
+          }
+        },
+        "rankBands": {
+          "rank1": 0.7013319672131147,
+          "rank2-5": 0.7047899590163934,
+          "rank6-10": 0.7045081967213115,
+          "rank11-50": 0.7046618852459017
+        }
+      }
+    }
+  },
+  "primaryFamilyHolm": [
+    {
+      "comparison": "ssq Top-1",
+      "pTwoSided": 0.3280596816065411,
+      "holmP": 1
+    },
+    {
+      "comparison": "ssq Top-5",
+      "pTwoSided": 0.687260238396336,
+      "holmP": 1
+    },
+    {
+      "comparison": "ssq Top-10",
+      "pTwoSided": 0.54544115465771,
+      "holmP": 1
+    },
+    {
+      "comparison": "ssq Top-50",
+      "pTwoSided": 0.6036498225739919,
+      "holmP": 1
+    },
+    {
+      "comparison": "dlt Top-1",
+      "pTwoSided": 0.07549702558335869,
+      "holmP": 0.5537239388933415
+    },
+    {
+      "comparison": "dlt Top-5",
+      "pTwoSided": 0.07506326366054239,
+      "holmP": 0.5537239388933415
+    },
+    {
+      "comparison": "dlt Top-10",
+      "pTwoSided": 0.07535171260580054,
+      "holmP": 0.5537239388933415
+    },
+    {
+      "comparison": "dlt Top-50",
+      "pTwoSided": 0.06921549236166769,
+      "holmP": 0.5537239388933415
+    }
+  ],
+  "sensitivityPreLockedEvery5th": {
+    "alpha0": {
+      "ssq": {
+        "1": 1.137,
+        "5": 1.1226,
+        "10": 1.1128,
+        "50": 1.1069
+      },
+      "dlt": {
+        "1": 0.8111,
+        "5": 0.8044,
+        "10": 0.8064,
+        "50": 0.7886
+      }
+    },
+    "halfLife200": {
+      "ssq": {
+        "1": 1.1239,
+        "5": 1.0891,
+        "10": 1.0907,
+        "50": 1.0924
+      },
+      "dlt": {
+        "1": 0.8444,
+        "5": 0.8328,
+        "10": 0.8283,
+        "50": 0.8144
+      }
+    },
+    "gamma0": {
+      "ssq": {
+        "1": 1.0717,
+        "5": 1.0978,
+        "10": 1.088,
+        "50": 1.0884
+      },
+      "dlt": {
+        "1": 0.8528,
+        "5": 0.8333,
+        "10": 0.8247,
+        "50": 0.8138
+      }
+    },
+    "halfLife50": {
+      "ssq": {
+        "1": 1.0609,
+        "5": 1.0809,
+        "10": 1.098,
+        "50": 1.0969
+      },
+      "dlt": {
+        "1": 0.8389,
+        "5": 0.8356,
+        "10": 0.8261,
+        "50": 0.8094
+      }
+    },
+    "lambda02": {
+      "ssq": {
+        "1": 1.1,
+        "5": 1.0878,
+        "10": 1.0861,
+        "50": 1.0905
+      },
+      "dlt": {
+        "1": 0.825,
+        "5": 0.8267,
+        "10": 0.8206,
+        "50": 0.8141
+      }
+    },
+    "lambda0": {
+      "ssq": {
+        "1": 1.087,
+        "5": 1.0848,
+        "10": 1.0893,
+        "50": 1.0879
+      },
+      "dlt": {
+        "1": 0.825,
+        "5": 0.8117,
+        "10": 0.8056,
+        "50": 0.8014
+      }
+    },
+    "structure04": {
+      "ssq": {
+        "1": 1.0804,
+        "5": 1.0887,
+        "10": 1.0983,
+        "50": 1.095
+      },
+      "dlt": {
+        "1": 0.8167,
+        "5": 0.8144,
+        "10": 0.8183,
+        "50": 0.8065
+      }
+    },
+    "structure0": {
+      "ssq": {
+        "1": 1.0674,
+        "5": 1.0939,
+        "10": 1.0961,
+        "50": 1.0969
+      },
+      "dlt": {
+        "1": 0.8389,
+        "5": 0.8311,
+        "10": 0.8236,
+        "50": 0.8152
+      }
+    },
+    "baseline": {
+      "ssq": {
+        "1": 1.0761,
+        "5": 1.0896,
+        "10": 1.1015,
+        "50": 1.0953
+      },
+      "dlt": {
+        "1": 0.8472,
+        "5": 0.8294,
+        "10": 0.8225,
+        "50": 0.8118
+      }
+    }
+  }
+}
