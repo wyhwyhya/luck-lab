@@ -30,7 +30,7 @@ for (const code of ["ssq", "dlt"]) {
 writeFileSync(root + "apps/web/public/data/lucklab.json", JSON.stringify(out));
 for (const f of readdirSync(root + "packages/core/src")) {
   const src = readFileSync(root + "packages/core/src/" + f, "utf-8")
-    .replace(/from "(\.\/[a-z]+)\.ts"/g, 'from "$1"');
+    .replace(/from "(\.\/[a-z-]+)\.ts"/g, 'from "$1"');
   writeFileSync(root + "apps/web/lib/core/" + f, src);
 }
 console.log("web data exported");

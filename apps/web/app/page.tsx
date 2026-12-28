@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   RULES, frequencies, omissions, structureSummary, uniformityTest,
-  generateCandidates, uniformCombinationCount,
+  generateWithModel, uniformCombinationCount,
   type Draw, type LotteryCode, type Candidate,
 } from "../lib/core";
 
@@ -386,7 +386,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
     try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
   });
   const cands: Candidate[] = useMemo(
-    () => generateCandidates(draws[code], RULES[code], model, 5, seed),
+    () => generateWithModel(model, draws[code], RULES[code], 5, seed),
     [draws, code, model, seed]);
   const last = draws[code][draws[code].length - 1];
   const registryEvents = data.predictionRegistry?.events ?? [];
