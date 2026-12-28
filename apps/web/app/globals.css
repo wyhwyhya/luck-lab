@@ -73,12 +73,11 @@ nav.bottom .inner { max-width: 720px; margin: 0 auto; display: flex;
 nav.bottom button { flex: 1; background: none; border: none; color: var(--muted);
   font-size: 13px; cursor: pointer; padding: 10px 2px; min-height: 52px;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-nav.bottom button.on { color: var(--text); font-weight: 650; }
-nav.bottom button.gen.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-nav.bottom button.gen { flex: 0 0 56px; background: var(--card-2); color: var(--muted);
-  border: 1px solid var(--line);
-  width: 52px; height: 52px; border-radius: 50%; font-size: 13px; font-weight: 650;
-  padding: 0; align-self: center; margin: 0 4px; }
+nav.bottom button { position: relative; z-index: 0; }
+nav.bottom button.on { color: var(--on-accent); font-weight: 650; }
+nav.bottom button.on::before { content: ""; position: absolute; left: 50%; top: 50%;
+  width: 52px; height: 52px; border-radius: 50%; background: var(--accent);
+  transform: translate(-50%, -50%); z-index: -1; }
 .loading { text-align: center; color: var(--muted); padding: 80px 0; font-size: 14px; }
 .verdict { border-left: 3px solid var(--gold); padding-left: 14px; line-height: 1.75; font-size: 14px; }
 

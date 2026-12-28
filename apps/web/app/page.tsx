@@ -120,7 +120,7 @@ export default function Page() {
 
       <nav className="bottom"><div className="inner">
         <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>总览</button>
-        <button className={"gen" + (tab === "gen" ? " on" : "")} onClick={() => setTab("gen")}>选号</button>
+        <button className={tab === "gen" ? "on" : ""} onClick={() => setTab("gen")}>选号</button>
         <button className={(tab === "draws" || tab === "ssq" || tab === "dlt") ? "on" : ""} onClick={() => setTab("draws")}>开奖</button>
         <button className={tab === "data" ? "on" : ""} onClick={() => setTab("data")}>研究</button>
         <button className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}>我的</button>
