@@ -380,6 +380,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   const [model, setModel] = useState("M11");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
+  const [animateGen, setAnimateGen] = useState(false);
   const [seed, setSeed] = useState(20261228);
   const [favs, setFavs] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
@@ -438,7 +439,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
         <div className="chips">
           {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
             <button key={c} className={"chip" + (code === c ? " on" : "")}
-              onClick={() => setCode(c)}>{RULES[c].name}</button>
+              onClick={() => { setCode(c); setAnimateGen(false); }}>{RULES[c].name}</button>
           ))}
         </div>
         <button className="model-selector" onClick={() => setPickerOpen(true)}>
@@ -453,7 +454,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           return (
             <div className="cand" key={`${seed}-${model}-${i}`}>
               <div className="row">
-                <Balls main={c.main} special={c.special} animate />
+                <Balls main={c.main} special={c.special} animate={animateGen} />
                 <button className={"fav" + (favs.includes(key) ? " on" : "")}
                   aria-label="收藏" onClick={() => toggleFav(key)}>
                   {favs.includes(key) ? "★" : "☆"}
@@ -474,6 +475,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           <button className="btn" onClick={() => {
             const values = new Uint32Array(1);
             crypto.getRandomValues(values);
+            setAnimateGen(true);
             setSeed(values[0]);
           }}>
             {model === "M11" ? "重新随机生成（不登记）" : "重新生成研究候选"}
@@ -482,13 +484,13 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
       </div>
       {pickerOpen && (
         <ModelPicker data={data} current={model}
-          onPick={(id) => { setModel(id); setPickerOpen(false); }}
+          onPick={(id) => { setModel(id); setAnimateGen(false); setPickerOpen(false); }}
           onProfile={(id) => setProfileId(id)}
           onClose={() => setPickerOpen(false)} />
       )}
       {profileId && (
         <ModelProfile data={data} modelId={profileId}
-          onPick={(id) => { setModel(id); setProfileId(null); setPickerOpen(false); }}
+          onPick={(id) => { setModel(id); setAnimateGen(false); setProfileId(null); setPickerOpen(false); }}
           onClose={() => setProfileId(null)} />
       )}
       <p className="disclaimer">
