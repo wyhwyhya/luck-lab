@@ -1,1 +1,9 @@
 node_modules/
+.next/
+out/
+db/*.sqlite3
+data/raw/
+data/backtest/
+*.log
+.DS_Store
+docs/*.png

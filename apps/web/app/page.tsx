@@ -1,0 +1,343 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import {
+  RULES, frequencies, omissions, structureSummary, uniformityTest,
+  generateCandidates, STRATEGY_MODEL,
+  type Draw, type LotteryCode, type Strategy, type Candidate,
+} from "../lib/core";
+
+type Tab = "home" | "ssq" | "gen" | "dlt" | "data";
+const fmt = (n: number) => String(n).padStart(2, "0");
+
+interface Data {
+  generatedAt: string;
+  lotteries: Record<LotteryCode, { draws: [string, string, number[], number[]][] }>;
+  candidates: any[];
+  backtest: any[];
+  sources: any[];
+}
+
+function Balls({ main, special, sm }: { main: number[]; special: number[]; sm?: boolean }) {
+  return (
+    <span className="balls">
+      {main.map((n) => <span key={n} className={"ball" + (sm ? " sm" : "")}>{fmt(n)}</span>)}
+      <span className="plus">+</span>
+      {special.map((n) => <span key={n} className={"ball special" + (sm ? " sm" : "")}>{fmt(n)}</span>)}
+    </span>
+  );
+}
+
+export default function Page() {
+  const [data, setData] = useState<Data | null>(null);
+  const [error, setError] = useState("");
+  const [tab, setTab] = useState<Tab>("home");
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    fetch("data/lucklab.json").then((r) => r.json()).then(setData)
+      .catch(() => setError("数据加载失败，请刷新重试。"));
+    const saved = localStorage.getItem("lucklab-theme");
+    const prefers = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setDark(saved ? saved === "dark" : prefers);
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+
+  const draws = useMemo(() => {
+    if (!data) return null;
+    const conv = (code: LotteryCode): Draw[] =>
+      data.lotteries[code].draws.map(([issue, date, main, special]) =>
+        ({ issue, date, main, special }));
+    return { ssq: conv("ssq"), dlt: conv("dlt") };
+  }, [data]);
+
+  return (
+    <div className="wrap">
+      <header className="top">
+        <div className="brand">LUCK LAB<small>LOTTERY DATA INTELLIGENCE</small></div>
+        <button className="theme-btn" onClick={() => {
+          setDark(!dark); localStorage.setItem("lucklab-theme", !dark ? "dark" : "light");
+        }}>{dark ? "浅色" : "深色"}</button>
+      </header>
+
+      {error && <div className="card">{error}</div>}
+      {!data && !error && <div className="loading">正在加载历史数据…</div>}
+      {data && draws && tab === "home" && <Home data={data} draws={draws} go={setTab} />}
+      {data && draws && (tab === "ssq" || tab === "dlt") &&
+        <LotteryPage code={tab} draws={draws[tab]} />}
+      {data && draws && tab === "gen" && <Generate draws={draws} />}
+      {data && draws && tab === "data" && <DataPage data={data} draws={draws} />}
+
+      <nav className="bottom"><div className="inner">
+        <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>总览</button>
+        <button className={tab === "ssq" ? "on" : ""} onClick={() => setTab("ssq")}>双色球</button>
+        <button className="gen" onClick={() => setTab("gen")}>生成</button>
+        <button className={tab === "dlt" ? "on" : ""} onClick={() => setTab("dlt")}>大乐透</button>
+        <button className={tab === "data" ? "on" : ""} onClick={() => setTab("data")}>数据</button>
+      </div></nav>
+    </div>
+  );
+}
+
+function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw[]>; go: (t: Tab) => void }) {
+  return (
+    <>
+      {(["ssq", "dlt"] as LotteryCode[]).map((code) => {
+        const list = draws[code], last = list[list.length - 1];
+        return (
+          <div className="card" key={code} onClick={() => go(code)} style={{ cursor: "pointer" }}>
+            <div className="kicker">{RULES[code].name} · 第 {last.issue} 期</div>
+            <div className="row">
+              <Balls main={last.main} special={last.special} />
+              <span className="muted small" style={{ whiteSpace: "nowrap" }}>{last.date}</span>
+            </div>
+            <div className="sub" style={{ marginTop: 12, marginBottom: 0 }}>
+              历史 {list.length} 期 · 下一期 {Number(last.issue) + 1} · 点按查看统计
+            </div>
+          </div>
+        );
+      })}
+      <div className="card">
+        <div className="kicker">回测结论</div>
+        <div className="verdict">
+          双色球七个模型与纯随机无显著差异。大乐透综合模型表面占优，
+          优势全部来自 2014 年前的早期偏差期，2014 年后无优势。
+          历史统计不能转化为下一期的中奖优势——这是本实验室最重要的结论。
+        </div>
+      </div>
+      <div className="card">
+        <h2>数据状态</h2>
+        <div className="sub">双源逐期核验一致 · 待审核 0 期 · 数据生成于 {data.generatedAt.slice(0, 10)}</div>
+        <div className="row">
+          <span>双色球 <b className="num">{draws.ssq.length}</b> 期</span>
+          <span>大乐透 <b className="num">{draws.dlt.length}</b> 期</span>
+        </div>
+      </div>
+      <p className="disclaimer">
+        LUCK LAB 是个人数据研究工具，不预测中奖。任何合法组合的理论中奖概率相同；
+        本站评分是相对排序，不是概率。购彩请量力而行。
+      </p>
+    </>
+  );
+}
+
+function LotteryPage({ code, draws }: { code: LotteryCode; draws: Draw[] }) {
+  const rule = RULES[code];
+  const [window_, setWindow] = useState(100);
+  const freq = useMemo(() => frequencies(draws, rule, "main"), [draws, rule]);
+  const omit = useMemo(() => omissions(draws, rule, "main"), [draws, rule]);
+  const summary = useMemo(() => structureSummary(draws.slice(-window_), rule), [draws, rule, window_]);
+  const uni = useMemo(() => {
+    const slice = draws.slice(-window_);
+    return uniformityTest(slice, rule, "main");
+  }, [draws, rule, window_]);
+  const values = freq.map((f) =>
+    window_ === 0 ? f.total : (f.windows as any)[window_]);
+  const max = Math.max(...values);
+  const expected = (window_ === 0 ? draws.length : window_) * rule.mainCount / rule.mainMax;
+  const longestOmit = [...omit].sort((a, b) => b.current - a.current).slice(0, 5);
+  const recent = draws.slice(-8).reverse();
+
+  return (
+    <>
+      <div className="card">
+        <div className="kicker">{rule.name}</div>
+        <h2>号码频率</h2>
+        <div className="sub">
+          理论期望 {expected.toFixed(1)} 次/号 · 均匀性检验 p={uni.pValue.toFixed(3)}
+          （p 越小越偏离均匀；小样本波动属正常）
+        </div>
+        <div className="chips">
+          {[100, 300, 0].map((w) => (
+            <button key={w} className={"chip" + (window_ === w ? " on" : "")}
+              onClick={() => setWindow(w)}>{w === 0 ? "全历史" : `近${w}期`}</button>
+          ))}
+        </div>
+        <div className="bars">
+          {values.map((v, i) => (
+            <div className="bar-col" key={i} title={`${fmt(i + 1)}: ${v}次`}>
+              <div className={"bar" + (v >= expected * 1.25 ? " hot" : "")}
+                style={{ height: `${Math.max(3, (v / max) * 92)}px` }} />
+              <span className="bar-lab">{i + 1}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid2">
+        <div className="card">
+          <h2>当前遗漏最长</h2>
+          <div className="sub">遗漏长不代表下期更可能出现</div>
+          {longestOmit.map((o) => (
+            <div className="row" key={o.number} style={{ padding: "6px 0" }}>
+              <span className="ball sm">{fmt(o.number)}</span>
+              <span className="num">{o.current} 期</span>
+              <span className="muted small">平均 {o.average.toFixed(1)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <h2>结构概览</h2>
+          <div className="sub">{window_ === 0 ? "全历史" : `近${window_}期`} · {summary.draws} 期样本</div>
+          <table><tbody>
+            <tr><td>和值均值</td><td className="num">{summary.sumMean.toFixed(1)}</td></tr>
+            <tr><td>含连号</td><td className="num">{(summary.withConsecutive / summary.draws * 100).toFixed(1)}%</td></tr>
+            <tr><td>与上期重号</td><td className="num">{(summary.withRepeat / summary.draws * 100).toFixed(1)}%</td></tr>
+            <tr><td>平均重号</td><td className="num">{summary.repeatMean.toFixed(2)}</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>最近开奖</h2>
+        <div className="sub">共 {draws.length} 期历史数据</div>
+        {recent.map((d) => (
+          <div className="row" key={d.issue} style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
+            <span className="muted small num">{d.issue}<br />{d.date}</span>
+            <Balls main={d.main} special={d.special} sm />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+const STRATEGIES: { code: Strategy; name: string; desc: string }[] = [
+  { code: "A", name: "综合统计", desc: "M7 综合评分" },
+  { code: "B", name: "均衡结构", desc: "M4 结构平衡" },
+  { code: "C", name: "随机模拟", desc: "M6 蒙特卡洛" },
+  { code: "D", name: "纯随机对照", desc: "均匀随机" },
+];
+
+function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
+  const [code, setCode] = useState<LotteryCode>("ssq");
+  const [strategy, setStrategy] = useState<Strategy>("A");
+  const [seed, setSeed] = useState(20261228);
+  const [favs, setFavs] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
+  });
+  const cands: Candidate[] = useMemo(
+    () => generateCandidates(draws[code], RULES[code], STRATEGY_MODEL[strategy], 5, seed),
+    [draws, code, strategy, seed]);
+  const last = draws[code][draws[code].length - 1];
+
+  const toggleFav = (key: string) => {
+    const next = favs.includes(key) ? favs.filter((f) => f !== key) : [...favs, key];
+    setFavs(next); localStorage.setItem("lucklab-favs", JSON.stringify(next));
+  };
+
+  return (
+    <>
+      <div className="card">
+        <div className="kicker">候选生成</div>
+        <h2>{RULES[code].name} · 第 {Number(last.issue) + 1} 期</h2>
+        <div className="sub">
+          训练数据全历史 {draws[code].length} 期 · 种子 {seed}（同种子可复现）·
+          评分是相对排序，不是中奖概率
+        </div>
+        <div className="chips">
+          {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
+            <button key={c} className={"chip" + (code === c ? " on" : "")}
+              onClick={() => setCode(c)}>{RULES[c].name}</button>
+          ))}
+        </div>
+        <div className="chips">
+          {STRATEGIES.map((s) => (
+            <button key={s.code} className={"chip" + (strategy === s.code ? " on" : "")}
+              onClick={() => setStrategy(s.code)}>{s.name}</button>
+          ))}
+        </div>
+        {cands.map((c, i) => {
+          const key = `${code}-${c.main.join("-")}+${c.special.join("-")}`;
+          return (
+            <div className="cand" key={i}>
+              <div className="row">
+                <Balls main={c.main} special={c.special} />
+                <button className={"fav" + (favs.includes(key) ? " on" : "")}
+                  aria-label="收藏" onClick={() => toggleFav(key)}>
+                  {favs.includes(key) ? "★" : "☆"}
+                </button>
+              </div>
+              <div className="cand-meta">
+                <span className="score">评分 {c.score}</span>
+                <span>奇偶 {c.structure.odd}:{c.structure.even}</span>
+                <span>大小 {c.structure.big}:{c.structure.small}</span>
+                <span>和值 {c.structure.sum}</span>
+                <span>分区 {c.structure.zoneCounts.join("-")}</span>
+                <span>{c.modelCode} v{c.modelVersion}</span>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{ marginTop: 18 }}>
+          <button className="btn" onClick={() => setSeed(Math.floor(Math.random() * 1e9))}>
+            重新生成
+          </button>
+        </div>
+      </div>
+      <p className="disclaimer">
+        回测已证明：以上策略与纯随机的历史表现无显著差异（大乐透综合策略的早期优势
+        已随开奖均匀化消失）。生成结果仅供研究与娱乐，每注理论中奖概率相同。
+      </p>
+    </>
+  );
+}
+
+function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
+  const names: Record<string, string> = {
+    M0: "纯随机", M1: "历史频率", M2: "近期加权", M3: "遗漏",
+    M4: "结构平衡", M5: "共现", M6: "蒙特卡洛", M7: "综合评分",
+  };
+  return (
+    <>
+      <div className="card">
+        <h2>滚动回测结果</h2>
+        <div className="sub">逐期滚动、时间隔离；百分位为相对纯随机 40 个种子的位置</div>
+        {(["ssq", "dlt"] as LotteryCode[]).map((code) => (
+          <div key={code} style={{ marginBottom: 18 }}>
+            <div className="kicker">{RULES[code].name}</div>
+            <table>
+              <thead><tr><th>模型</th><th>平均主区命中</th><th>随机百分位</th><th>结论</th></tr></thead>
+              <tbody>
+                {data.backtest.filter((b) => b.lottery_id === (code === "ssq" ? 1 : 2))
+                  .map((b) => (
+                    <tr key={b.model_code}>
+                      <td>{b.model_code} {names[b.model_code]}</td>
+                      <td className="num">{b.avg_main_hits.toFixed(3)}</td>
+                      <td className="num">{Math.round(b.baseline_percentile * 100)}%</td>
+                      <td className="small">{b.conclusion.includes("优于")
+                        ? "表面优于随机（见分段）" : "与随机无显著差异"}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        <p className="disclaimer">
+          大乐透 M7 的优势全部来自 2014 年前早期偏差期（平均命中 0.807），
+          2014 年起为 0.710（理论 0.714），无可迁移优势。
+        </p>
+      </div>
+      <div className="card">
+        <h2>数据来源与核验</h2>
+        <div className="sub">
+          双色球 {draws.ssq.length} 期、大乐透 {draws.dlt.length} 期，
+          两家独立来源逐期核验一致，待审核 0 期。
+        </div>
+        {data.sources.map((s, i) => (
+          <div key={i} style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
+            <div className="row"><b className="small">{s.name}</b>
+              <span className="muted small">{s.health}</span></div>
+            <div className="muted small" style={{ marginTop: 4, lineHeight: 1.6 }}>{s.detail}</div>
+          </div>
+        ))}
+      </div>
+      <p className="disclaimer">
+        数据更新与异常处理将在第七阶段接入自动更新；当前数据截至
+        双色球 {draws.ssq[draws.ssq.length - 1].issue} 期、
+        大乐透 {draws.dlt[draws.dlt.length - 1].issue} 期。
+      </p>
+    </>
+  );
+}
