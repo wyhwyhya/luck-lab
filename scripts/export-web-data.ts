@@ -36,7 +36,7 @@ try {
 } catch { /* Phase 5 detail exported by scripts/export-backtest-detail.ts */ }
 for (const f of readdirSync(root + "packages/core/src")) {
   const src = readFileSync(root + "packages/core/src/" + f, "utf-8")
-    .replace(/from "(\.\/[a-z-]+)\.ts"/g, 'from "$1"');
+    .replace(/from "(\.\/[a-z0-9-]+)\.ts"/g, 'from "$1"');
   writeFileSync(root + "apps/web/lib/core/" + f, src);
 }
 console.log("web data exported");
