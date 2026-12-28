@@ -1,0 +1,54 @@
+name: Update data and deploy LUCK LAB
+
+on:
+  schedule:
+    - cron: "40 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and validate new draws
+        run: python3 collector/update.py
+      - name: Evaluate candidates and generate next issue
+        run: node scripts/after-draw.ts
+      - name: Commit data changes
+        run: |
+          git config user.name "luck-lab-bot"
+          git config user.email "actions@github.com"
+          git add data/exports data/state.json data/update-log.json
+          git diff --cached --quiet || git commit -m "data: auto update $(date -u +%F)"
+          git push
+      - name: Export web data
+        run: node scripts/export-web-data.ts
+      - name: Build site
+        working-directory: apps/web
+        run: |
+          npm ci || npm install
+          npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/out
+      - id: deployment
+        uses: actions/deploy-pages@v4
