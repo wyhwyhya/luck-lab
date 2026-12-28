@@ -5,6 +5,7 @@ import {
   updatePredictionRegistry,
   verifyRegistry,
 } from "./registry-lib.ts";
+import { loadResearchEvents, updateResearchRegistry, verifyResearchEvents } from "./research-registry-lib.ts";
 
 const root = new URL("../", import.meta.url).pathname;
 const command = process.argv[2] ?? "update";
@@ -12,7 +13,9 @@ const command = process.argv[2] ?? "update";
 if (command === "verify") {
   const registry = loadRegistry(root);
   verifyRegistry(registry);
-  console.log(`prediction registry verified: ${registry.events.length} events`);
+  const researchEvents = loadResearchEvents(root);
+  verifyResearchEvents(root, researchEvents);
+  console.log(`prediction registry verified: ${registry.events.length} M11 events, ${researchEvents.length} M01-TOP research events`);
 } else if (command === "update") {
   const { registered, settled, registry } = updatePredictionRegistry(root);
   for (const event of settled) {
@@ -28,7 +31,11 @@ if (command === "verify") {
         candidate.special.map((n) => String(n).padStart(2, "0")).join(" "));
     }
   }
-  console.log(`prediction registry updated: ${registry.events.length} events`);
+  const research = updateResearchRegistry(root);
+  for (const event of research.registered) {
+    console.log(`registered M01-TOP (research) ${event.lottery} ${event.targetIssue}: ${event.id} ${event.eventHash}`);
+  }
+  console.log(`prediction registry updated: ${registry.events.length} M11 events, ${research.events.length} M01-TOP research events`);
 } else {
   throw new Error(`unknown command ${command}`);
 }

@@ -181,5 +181,215 @@
    "id": "reg-61240badcb783274",
    "eventHash": "61240badcb783274253742bfe18a3820a86af9cfda20dd2e70cc708539a44ac5"
   }
+ ],
+ "researchEvents": [
+  {
+   "eventType": "research-registration",
+   "lottery": "ssq",
+   "targetIssue": "2026150",
+   "dataCutoffIssue": "2026149",
+   "dataHash": "1a4993bc45b5a15603f281d9c557f11fa687f67e1bf96147865d9cb973a222ca",
+   "snapshotHash": "69e7b94fb01d8c04",
+   "modelCode": "M01-TOP",
+   "modelVersion": "1.0.0",
+   "status": "research",
+   "evidenceStatus": "研究模型：未证明具有预测优势",
+   "params": {
+    "alpha": 0.3,
+    "beta": 0.3,
+    "gamma": 0.2,
+    "halfLife": 100,
+    "lambda": 0.1,
+    "structureWeight": 0.2
+   },
+   "paramsHash": "11dd3db8f9bebed6",
+   "coverage": "GLOBAL_OPTIMUM",
+   "candidateCount": 5,
+   "candidates": [
+    {
+     "rank": 1,
+     "main": [
+      1,
+      2,
+      14,
+      17,
+      22,
+      30
+     ],
+     "special": [
+      4
+     ],
+     "score": 8.087659996090476
+    },
+    {
+     "rank": 2,
+     "main": [
+      2,
+      6,
+      14,
+      17,
+      22,
+      30
+     ],
+     "special": [
+      4
+     ],
+     "score": 8.06595684663313
+    },
+    {
+     "rank": 3,
+     "main": [
+      1,
+      14,
+      18,
+      22,
+      26,
+      30
+     ],
+     "special": [
+      4
+     ],
+     "score": 8.039969761028354
+    },
+    {
+     "rank": 4,
+     "main": [
+      1,
+      2,
+      14,
+      17,
+      22,
+      30
+     ],
+     "special": [
+      16
+     ],
+     "score": 8.014576948896098
+    },
+    {
+     "rank": 5,
+     "main": [
+      1,
+      2,
+      6,
+      14,
+      22,
+      30
+     ],
+     "special": [
+      4
+     ],
+     "score": 8.010147254083048
+    }
+   ],
+   "registeredAt": "2026-12-28T08:36:28.864Z",
+   "previousHash": "GENESIS",
+   "id": "rreg-ba4c066455666351",
+   "eventHash": "ba4c0664556663517af3331d54496e62d1fc8e923fa63464fe09ad0408824490"
+  },
+  {
+   "eventType": "research-registration",
+   "lottery": "dlt",
+   "targetIssue": "2026149",
+   "dataCutoffIssue": "2026148",
+   "dataHash": "3ea5ee9365992ca3e89f81f0cc58acd314bc0b8178f493a728b064ae8da96d0d",
+   "snapshotHash": "f1ad82ca6dbcb0a6",
+   "modelCode": "M01-TOP",
+   "modelVersion": "1.0.0",
+   "status": "research",
+   "evidenceStatus": "研究模型：未证明具有预测优势",
+   "params": {
+    "alpha": 0.3,
+    "beta": 0.3,
+    "gamma": 0.2,
+    "halfLife": 100,
+    "lambda": 0.1,
+    "structureWeight": 0.2
+   },
+   "paramsHash": "11dd3db8f9bebed6",
+   "coverage": "GLOBAL_OPTIMUM",
+   "candidateCount": 5,
+   "candidates": [
+    {
+     "rank": 1,
+     "main": [
+      22,
+      29,
+      32,
+      33,
+      35
+     ],
+     "special": [
+      7,
+      12
+     ],
+     "score": 9.116761412732208
+    },
+    {
+     "rank": 2,
+     "main": [
+      22,
+      29,
+      32,
+      33,
+      35
+     ],
+     "special": [
+      5,
+      7
+     ],
+     "score": 9.089525554110878
+    },
+    {
+     "rank": 3,
+     "main": [
+      22,
+      29,
+      30,
+      33,
+      35
+     ],
+     "special": [
+      7,
+      12
+     ],
+     "score": 9.064852134153442
+    },
+    {
+     "rank": 4,
+     "main": [
+      22,
+      29,
+      30,
+      33,
+      35
+     ],
+     "special": [
+      5,
+      7
+     ],
+     "score": 9.037616275532113
+    },
+    {
+     "rank": 5,
+     "main": [
+      3,
+      22,
+      29,
+      32,
+      33
+     ],
+     "special": [
+      7,
+      12
+     ],
+     "score": 9.036693801739734
+    }
+   ],
+   "registeredAt": "2026-12-28T08:36:29.055Z",
+   "previousHash": "ba4c0664556663517af3331d54496e62d1fc8e923fa63464fe09ad0408824490",
+   "id": "rreg-259a3fa5bd91f7e9",
+   "eventHash": "259a3fa5bd91f7e9ba021039eb62f8f8ba6bffbe22d53a705f38aa004a00a0fb"
+  }
  ]
 }

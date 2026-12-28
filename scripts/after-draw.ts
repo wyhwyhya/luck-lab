@@ -9,6 +9,7 @@ import {
   type Draw, type LotteryCode,
 } from "../packages/core/src/index.ts";
 import { updatePredictionRegistry } from "./registry-lib.ts";
+import { updateResearchRegistry } from "./research-registry-lib.ts";
 
 const root = new URL("../", import.meta.url).pathname;
 
@@ -56,5 +57,13 @@ for (const event of registryUpdate.settled) {
 }
 for (const event of registryUpdate.registered) {
   console.log("registered M11", event.lottery, event.targetIssue, event.id, event.eventHash);
+}
+const researchUpdate = updateResearchRegistry(root);
+for (const event of researchUpdate.settled) {
+  console.log("settled M01-TOP (research)", event.lottery, event.targetIssue,
+    event.results.map((r) => `${r.mainHits}+${r.specialHits}`).join(", "));
+}
+for (const event of researchUpdate.registered) {
+  console.log("registered M01-TOP (research)", event.lottery, event.targetIssue, event.id, event.eventHash);
 }
 console.log("after-draw done");
