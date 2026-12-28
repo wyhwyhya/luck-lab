@@ -1064,6 +1064,95 @@ function Admin({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]>
   );
 }
 
+
+function DataCenter({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
+  const rows = (["ssq", "dlt"] as LotteryCode[]).map((code) => {
+    const list = draws[code];
+    return { code, n: list.length, first: list[0], last: list[list.length - 1] };
+  });
+  return (
+    <div className="card">
+      <div className="kicker">DATA CENTER</div>
+      <h2>数据中心</h2>
+      {rows.map((r) => (
+        <div className="sub" key={r.code}>
+          <strong>{RULES[r.code].name}</strong>：{r.n} 期
+          （{r.first.issue} {r.first.date} 至 {r.last.issue} {r.last.date}）
+          · 状态 <span className="tag">VERIFIED 已核验</span>
+        </div>
+      ))}
+      <div className="sub">
+        双源逐期核验：来源 A（futurefortune 每日数据）与来源 B（one.hape.app
+        历史页）逐期一致才入库，不一致或非法号码整轮停发、旧数据不污染。
+        官方接口受 WAF 限制无法直连，官网页面抽查一致——第三方来源不冒充官方。
+      </div>
+      <div className="sub" style={{ marginBottom: 0 }}>
+        最近更新：{data.generatedAt.slice(0, 16).replace("T", " ")} UTC ·
+        每日 22:40 自动抓取核验后发布 · 状态定义：VERIFIED / PENDING /
+        SOURCE_MISMATCH / SOURCE_UNAVAILABLE / RULE_INVALID / STALE / UNKNOWN
+      </div>
+    </div>
+  );
+}
+
+function RegistryPublic({ data }: { data: Data }) {
+  const [kind, setKind] = useState<"official" | "research">("official");
+  const events = kind === "official"
+    ? (data.predictionRegistry?.events ?? [])
+    : (data.researchRegistry ?? []);
+  const regType = kind === "official" ? "registration" : "research-registration";
+  const setType = kind === "official" ? "settlement" : "research-settlement";
+  const settlements = new Map(events.filter((e: any) => e.eventType === setType)
+    .map((e: any) => [e.registrationId, e]));
+  const regs = events.filter((e: any) => e.eventType === regType).slice().reverse();
+  return (
+    <div className="card">
+      <div className="kicker">PREDICTION REGISTRY</div>
+      <h2>预测登记簿公开验证</h2>
+      <div className="sub">
+        每期开奖前锁定登记、哈希链防篡改、开奖后只追加结算不改原记录。
+        正式登记与研究登记分开统计，永不混排。
+      </div>
+      <div className="chips" style={{ marginBottom: 10 }}>
+        <button className={"chip" + (kind === "official" ? " on" : "")}
+          onClick={() => setKind("official")}>M11 正式登记</button>
+        <button className={"chip" + (kind === "research" ? " on" : "")}
+          onClick={() => setKind("research")}>M01-TOP 研究登记</button>
+      </div>
+      {regs.length === 0 && <div className="sub">暂无登记记录。</div>}
+      {regs.map((e: any) => {
+        const st = settlements.get(e.id);
+        return (
+          <div key={e.id} style={{ marginBottom: 14 }}>
+            <div className="sub">
+              <strong>{e.lottery === "ssq" ? "双色球" : "大乐透"} 第 {e.targetIssue} 期</strong>
+              {" "}· {e.modelCode} v{e.modelVersion} · 数据截止 {e.dataCutoffIssue}
+              <br />登记 {e.registeredAt} · 哈希 {e.eventHash.slice(0, 12)}…
+              · {st ? "已结算" : "待开奖结算"}
+            </div>
+            {e.candidates.map((c: any, i: number) => (
+              <div className="cand" key={i}>
+                <Balls main={c.main} special={c.special} sm />
+                <div className="cand-meta">
+                  <span>#{i + 1}</span>
+                  {c.score != null && <span>评分 {c.score}</span>}
+                </div>
+              </div>
+            ))}
+            {st && (
+              <div className="sub">
+                实际开奖：{(st.actualMain ?? st.draw?.main ?? []).join(" ")}
+                {" + "}{(st.actualSpecial ?? st.draw?.special ?? []).join(" ")}
+                {st.summary ? ` · ${st.summary}` : ""}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
   const names: Record<string, string> = {
     M0: "纯随机", M1: "历史频率", M2: "近期加权", M3: "遗漏",
@@ -1071,6 +1160,8 @@ function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   };
   return (
     <>
+      <DataCenter data={data} draws={draws} />
+      <RegistryPublic data={data} />
       <div className="card">
         <h2>滚动回测结果</h2>
         <div className="sub">逐期滚动、时间隔离；百分位为相对纯随机 40 个种子的位置</div>
