@@ -1,0 +1,185 @@
+{
+ "version": 1,
+ "events": [
+  {
+   "eventType": "registration",
+   "lottery": "ssq",
+   "targetIssue": "2026150",
+   "dataCutoffIssue": "2026149",
+   "dataHash": "1a4993bc45b5a15603f281d9c557f11fa687f67e1bf96147865d9cb973a222ca",
+   "modelCode": "M11",
+   "modelVersion": "1.0.0",
+   "configHash": "b0cb52345a2e9f870a0534997a882260551ca54da555231ac00b68c99b52eac0",
+   "codeHash": "cf15883fab32f492c5f68a78fbab79cd98aa92d00709032283ce01a74e09dd95",
+   "seed": 3429192030,
+   "seedCommitment": "f63047256dd19d74ff9459feb5dcba7b7a681d8f8675b229fc5c97273c662c91",
+   "candidateCount": 5,
+   "candidates": [
+    {
+     "main": [
+      6,
+      9,
+      11,
+      12,
+      18,
+      32
+     ],
+     "special": [
+      5
+     ],
+     "logProbability": -16.690265900804867
+    },
+    {
+     "main": [
+      2,
+      12,
+      13,
+      14,
+      23,
+      26
+     ],
+     "special": [
+      14
+     ],
+     "logProbability": -16.690265900804867
+    },
+    {
+     "main": [
+      3,
+      5,
+      16,
+      17,
+      31,
+      32
+     ],
+     "special": [
+      4
+     ],
+     "logProbability": -16.690265900804867
+    },
+    {
+     "main": [
+      4,
+      11,
+      19,
+      20,
+      25,
+      29
+     ],
+     "special": [
+      4
+     ],
+     "logProbability": -16.690265900804867
+    },
+    {
+     "main": [
+      10,
+      11,
+      17,
+      18,
+      22,
+      32
+     ],
+     "special": [
+      3
+     ],
+     "logProbability": -16.690265900804867
+    }
+   ],
+   "registeredAt": "2026-12-28T06:20:21.245Z",
+   "previousHash": "GENESIS",
+   "id": "reg-a13ddde9cc2d5d87",
+   "eventHash": "a13ddde9cc2d5d8797dc5c97ecc166750964c83a10c16396542d1126c3196636"
+  },
+  {
+   "eventType": "registration",
+   "lottery": "dlt",
+   "targetIssue": "2026149",
+   "dataCutoffIssue": "2026148",
+   "dataHash": "3ea5ee9365992ca3e89f81f0cc58acd314bc0b8178f493a728b064ae8da96d0d",
+   "modelCode": "M11",
+   "modelVersion": "1.0.0",
+   "configHash": "b0cb52345a2e9f870a0534997a882260551ca54da555231ac00b68c99b52eac0",
+   "codeHash": "cf15883fab32f492c5f68a78fbab79cd98aa92d00709032283ce01a74e09dd95",
+   "seed": 3413990681,
+   "seedCommitment": "8159ea4b82e55abf62ab2c453a67e9abe6cd4eacb301a3d83ae2586e94006726",
+   "candidateCount": 5,
+   "candidates": [
+    {
+     "main": [
+      10,
+      12,
+      15,
+      27,
+      32
+     ],
+     "special": [
+      7,
+      11
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      2,
+      9,
+      23,
+      30,
+      32
+     ],
+     "special": [
+      2,
+      5
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      2,
+      5,
+      6,
+      22,
+      26
+     ],
+     "special": [
+      7,
+      11
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      10,
+      17,
+      20,
+      30,
+      33
+     ],
+     "special": [
+      7,
+      8
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      6,
+      10,
+      22,
+      24,
+      33
+     ],
+     "special": [
+      4,
+      9
+     ],
+     "logProbability": -16.880102254101306
+    }
+   ],
+   "registeredAt": "2026-12-28T06:20:21.276Z",
+   "previousHash": "a13ddde9cc2d5d8797dc5c97ecc166750964c83a10c16396542d1126c3196636",
+   "id": "reg-61240badcb783274",
+   "eventHash": "61240badcb783274253742bfe18a3820a86af9cfda20dd2e70cc708539a44ac5"
+  }
+ ]
+}

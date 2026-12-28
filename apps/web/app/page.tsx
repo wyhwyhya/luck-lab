@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   RULES, frequencies, omissions, structureSummary, uniformityTest,
-  generateCandidates, STRATEGY_MODEL,
+  generateCandidates, STRATEGY_MODEL, uniformCombinationCount,
   type Draw, type LotteryCode, type Strategy, type Candidate,
 } from "../lib/core";
 
@@ -13,6 +13,7 @@ interface Data {
   generatedAt: string;
   lotteries: Record<LotteryCode, { draws: [string, string, number[], number[]][] }>;
   candidates: any[];
+  predictionRegistry?: { version: number; events: any[] };
   backtest: any[];
   sources: any[];
 }
@@ -66,7 +67,7 @@ export default function Page() {
       {data && draws && tab === "home" && <Home data={data} draws={draws} go={setTab} />}
       {data && draws && (tab === "ssq" || tab === "dlt") &&
         <LotteryPage code={tab} draws={draws[tab]} />}
-      {data && draws && tab === "gen" && <Generate draws={draws} />}
+      {data && draws && tab === "gen" && <Generate data={data} draws={draws} />}
       {data && draws && tab === "data" && <DataPage data={data} draws={draws} />}
 
       <nav className="bottom"><div className="inner">
@@ -101,9 +102,8 @@ function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw
       <div className="card">
         <div className="kicker">回测结论</div>
         <div className="verdict">
-          双色球七个模型与纯随机无显著差异。大乐透综合模型表面占优，
-          优势全部来自 2014 年前的早期偏差期，2014 年后无优势。
-          历史统计不能转化为下一期的中奖优势——这是本实验室最重要的结论。
+          M1–M10 已完成严格滚动回测与历史锁定集评价，没有模型证明具有预测优势。
+          正式选号引擎只采用 M11 均匀随机；研究模型仅保留复盘，并明确标记未证明优势。
         </div>
       </div>
       <div className="card">
@@ -204,15 +204,15 @@ function LotteryPage({ code, draws }: { code: LotteryCode; draws: Draw[] }) {
 }
 
 const STRATEGIES: { code: Strategy; name: string; desc: string }[] = [
-  { code: "A", name: "综合统计", desc: "M7 综合评分" },
-  { code: "B", name: "均衡结构", desc: "M4 结构平衡" },
-  { code: "C", name: "随机模拟", desc: "M6 蒙特卡洛" },
-  { code: "D", name: "纯随机对照", desc: "均匀随机" },
+  { code: "M11", name: "M11 正式引擎", desc: "均匀随机" },
+  { code: "A", name: "研究·综合统计", desc: "M7，未证明优势" },
+  { code: "B", name: "研究·均衡结构", desc: "M4，未证明优势" },
+  { code: "C", name: "研究·随机模拟", desc: "M6，未证明优势" },
 ];
 
-function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
+function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
   const [code, setCode] = useState<LotteryCode>("ssq");
-  const [strategy, setStrategy] = useState<Strategy>("A");
+  const [strategy, setStrategy] = useState<Strategy>("M11");
   const [seed, setSeed] = useState(20261228);
   const [favs, setFavs] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
@@ -221,6 +221,13 @@ function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
     () => generateCandidates(draws[code], RULES[code], STRATEGY_MODEL[strategy], 5, seed),
     [draws, code, strategy, seed]);
   const last = draws[code][draws[code].length - 1];
+  const registryEvents = data.predictionRegistry?.events ?? [];
+  const settledIds = new Set(
+    registryEvents.filter((e) => e.eventType === "settlement").map((e) => e.registrationId));
+  const pendingRegistration = [...registryEvents].reverse().find(
+    (e) => e.eventType === "registration" && e.lottery === code && !settledIds.has(e.id));
+  const settledRegistrations = registryEvents.filter(
+    (e) => e.eventType === "settlement" && e.lottery === code).length;
 
   const toggleFav = (key: string) => {
     const next = favs.includes(key) ? favs.filter((f) => f !== key) : [...favs, key];
@@ -230,11 +237,36 @@ function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
   return (
     <>
       <div className="card">
+        <div className="kicker">M11 预测登记簿</div>
+        <h2>{RULES[code].name}正式登记</h2>
+        {pendingRegistration ? (
+          <>
+            <div className="sub">
+              第 {pendingRegistration.targetIssue} 期 · 开奖前登记 · 已结算 {settledRegistrations} 期<br />
+              登记时间 {pendingRegistration.registeredAt} · 哈希 {pendingRegistration.eventHash.slice(0, 12)}…
+            </div>
+            {pendingRegistration.candidates.map((c: any, i: number) => (
+              <div className="cand" key={i}>
+                <Balls main={c.main} special={c.special} />
+                <div className="cand-meta">
+                  <span>M11 v{pendingRegistration.modelVersion}</span>
+                  <span>均匀概率 1/{Math.round(uniformCombinationCount(RULES[code])).toLocaleString()}</span>
+                  <span>待开奖结算</span>
+                </div>
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="sub">暂无待结算登记；自动更新会在开奖后结算并登记下一期。</div>
+        )}
+      </div>
+      <div className="card">
         <div className="kicker">候选生成</div>
         <h2>{RULES[code].name} · 第 {Number(last.issue) + 1} 期</h2>
         <div className="sub">
-          训练数据全历史 {draws[code].length} 期 · 种子 {seed}（同种子可复现）·
-          评分是相对排序，不是中奖概率
+          {strategy === "M11"
+            ? `正式引擎：全部合法组合等概率 · 本次种子 ${seed} · 临时生成不写入登记簿`
+            : `研究模型：训练数据全历史 ${draws[code].length} 期 · 种子 ${seed} · 未证明具有预测优势，评分不是中奖概率`}
         </div>
         <div className="chips">
           {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
@@ -260,7 +292,7 @@ function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
                 </button>
               </div>
               <div className="cand-meta">
-                <span className="score">评分 {c.score}</span>
+                {c.score === null ? <span className="score">均匀随机</span> : <span className="score">评分 {c.score}</span>}
                 <span>奇偶 {c.structure.odd}:{c.structure.even}</span>
                 <span>大小 {c.structure.big}:{c.structure.small}</span>
                 <span>和值 {c.structure.sum}</span>
@@ -271,14 +303,18 @@ function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
           );
         })}
         <div style={{ marginTop: 18 }}>
-          <button className="btn" onClick={() => setSeed(Math.floor(Math.random() * 1e9))}>
-            重新生成
+          <button className="btn" onClick={() => {
+            const values = new Uint32Array(1);
+            crypto.getRandomValues(values);
+            setSeed(values[0]);
+          }}>
+            {strategy === "M11" ? "重新随机生成（不登记）" : "重新生成研究候选"}
           </button>
         </div>
       </div>
       <p className="disclaimer">
-        回测已证明：以上策略与纯随机的历史表现无显著差异（大乐透综合策略的早期优势
-        已随开奖均匀化消失）。生成结果仅供研究与娱乐，每注理论中奖概率相同。
+        M11 是唯一正式引擎。研究策略未证明具有预测优势，仅供复盘；
+        每注合法组合的理论中奖概率相同，临时生成不会改变已登记预测。
       </p>
     </>
   );
@@ -287,7 +323,7 @@ function Generate({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
 function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
   const names: Record<string, string> = {
     M0: "纯随机", M1: "历史频率", M2: "近期加权", M3: "遗漏",
-    M4: "结构平衡", M5: "共现", M6: "蒙特卡洛", M7: "综合评分",
+    M4: "结构平衡", M5: "共现", M6: "蒙特卡洛", M7: "综合评分", M11: "均匀随机正式引擎",
   };
   return (
     <>
@@ -334,7 +370,8 @@ function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
         ))}
       </div>
       <p className="disclaimer">
-        数据更新与异常处理将在第七阶段接入自动更新；当前数据截至
+        M11 预测登记簿为追加式事件日志：开奖前登记候选与哈希，开奖后追加结算，
+        原登记不修改。当前数据截至
         双色球 {draws.ssq[draws.ssq.length - 1].issue} 期、
         大乐透 {draws.dlt[draws.dlt.length - 1].issue} 期。
       </p>

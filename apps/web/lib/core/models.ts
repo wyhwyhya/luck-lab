@@ -1,5 +1,7 @@
-// LUCK LAB candidate generation models M1-M7 (phase 4).
-// All models are seeded and reproducible. Scores are RELATIVE rankings for
+// LUCK LAB candidate generation models.
+// M11 is the only official generation engine after the algorithm study:
+// uniform over all legal combinations, with no score or structure filter.
+// M1-M7 remain research models. Their scores are RELATIVE rankings for
 // display only -- they are not probabilities and imply no advantage under a
 // fair independent draw. Training data = whatever draw list the caller
 // passes (phase-4 decision: full history; backtest phase reports segments).
@@ -45,6 +47,14 @@ export interface ModelDef {
   description: string;
 }
 
+export const OFFICIAL_MODEL: ModelDef = {
+  code: "M11",
+  name: "均匀随机正式引擎",
+  version: "1.0.0",
+  params: {},
+  description: "全部合法组合等概率抽样；无评分、无结构筛选、无历史拟合",
+};
+
 export const MODELS: ModelDef[] = [
   { code: "M1", name: "历史频率模型", version: "1.0.0", params: {},
     description: "按全历史出现次数加权抽样" },
@@ -62,6 +72,34 @@ export const MODELS: ModelDef[] = [
     params: { wFreq: 0.3, wRecent: 0.3, wOmission: 0.2, wStructure: 0.2 },
     description: "频率/近期/遗漏/结构四特征归一化加权评分" },
 ];
+
+export const RESEARCH_MODELS = MODELS;
+export const MODEL_EVIDENCE_STATUS: Record<string, string> = {
+  M11: "正式引擎：均匀随机",
+  M0: "历史随机对照",
+  M1: "研究模型：未证明具有预测优势",
+  M2: "研究模型：未证明具有预测优势",
+  M3: "研究模型：未证明具有预测优势",
+  M4: "研究模型：未证明具有预测优势",
+  M5: "研究模型：未证明具有预测优势",
+  M6: "研究模型：未证明具有预测优势",
+  M7: "研究模型：未证明具有预测优势",
+};
+
+export function logCombination(n: number, k: number): number {
+  let out = 0;
+  for (let i = 1; i <= k; i++) out += Math.log(n - k + i) - Math.log(i);
+  return out;
+}
+
+export function uniformLogProbability(rule: LotteryRule): number {
+  return -logCombination(rule.mainMax, rule.mainCount)
+    - logCombination(rule.specialMax, rule.specialCount);
+}
+
+export function uniformCombinationCount(rule: LotteryRule): number {
+  return Math.exp(-uniformLogProbability(rule));
+}
 
 // ---------- feature weights ----------
 
@@ -163,7 +201,7 @@ export interface Candidate {
   main: number[];
   special: number[];
   structure: Structure;
-  score: number;                    // 0..100 relative score, NOT a probability
+  score: number | null;             // research models: 0..100 relative score; M11: null
   scoreDetail: Record<string, number>;
   modelCode: string;
   modelVersion: string;
@@ -219,6 +257,36 @@ function finish(
     score, scoreDetail: detail,
     modelCode: model.code, modelVersion: model.version,
   };
+}
+
+function finishM11(rule: LotteryRule, main: number[], special: number[]): Candidate {
+  return {
+    main,
+    special,
+    structure: structureOf({ issue: "", date: "", main, special }, rule),
+    score: null,
+    scoreDetail: { uniformLogProbability: uniformLogProbability(rule) },
+    modelCode: OFFICIAL_MODEL.code,
+    modelVersion: OFFICIAL_MODEL.version,
+  };
+}
+
+export function generateM11Candidates(
+  rule: LotteryRule, count: number, seed: number,
+): Candidate[] {
+  if (!Number.isInteger(count) || count < 1) throw new Error("count must be a positive integer");
+  const rng = makeRng(seed);
+  const out: Candidate[] = [];
+  const seen = new Set<string>();
+  while (out.length < count) {
+    const main = uniformSample(rng, rule.mainMax, rule.mainCount);
+    const special = uniformSample(rng, rule.specialMax, rule.specialCount);
+    const key = main.join("-") + "+" + special.join("-");
+    if (seen.has(key)) continue; // exact-duplicate rejection only; no diversity filter
+    seen.add(key);
+    out.push(finishM11(rule, main, special));
+  }
+  return out;
 }
 
 function generateOne(ctx: GenContext, model: ModelDef): Candidate {
@@ -297,7 +365,7 @@ function generateOne(ctx: GenContext, model: ModelDef): Candidate {
       for (let i = 0; i < 200; i++) {
         const cand = finish(ctx, weightedSample(rng, mw, rule.mainCount),
           weightedSample(rng, sw, rule.specialCount), mw, sw, model);
-        if (!best || cand.score > best.score) best = cand;
+        if (!best || (cand.score ?? -1) > (best.score ?? -1)) best = cand;
       }
       return best!;
     }
@@ -306,12 +374,13 @@ function generateOne(ctx: GenContext, model: ModelDef): Candidate {
   }
 }
 
-export type Strategy = "A" | "B" | "C" | "D";
+export type Strategy = "M11" | "A" | "B" | "C" | "D";
 export const STRATEGY_MODEL: Record<Strategy, string> = {
-  A: "M7", // 综合统计
-  B: "M4", // 均衡结构
-  C: "M6", // 随机模拟
-  D: "M0", // 纯随机对照 (uniform, no model)
+  M11: "M11", // 正式引擎：均匀随机
+  A: "M7", // 研究：综合统计
+  B: "M4", // 研究：均衡结构
+  C: "M6", // 研究：随机模拟
+  D: "M0", // 历史纯随机对照
 };
 
 export function generateWithContext(
@@ -330,6 +399,21 @@ export function generateWithContext(
     seen.add(key); out.push(cand);
     return true;
   };
+
+  if (modelCode === "M11") {
+    while (out.length < count) {
+      const cand = finishM11(
+        rule,
+        uniformSample(rng, rule.mainMax, rule.mainCount),
+        uniformSample(rng, rule.specialMax, rule.specialCount),
+      );
+      const key = cand.main.join("-") + "+" + cand.special.join("-");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(cand);
+    }
+    return out;
+  }
 
   if (modelCode === "M6") {
     // One simulation pool for the whole set (v1.1.0), pick diverse top scorers.
@@ -379,6 +463,7 @@ export function generateCandidates(
   draws: Draw[], rule: LotteryRule, modelCode: string, count: number, seed: number,
   paramOverrides: Record<string, number> = {},
 ): Candidate[] {
+  if (modelCode === "M11") return generateM11Candidates(rule, count, seed);
   return generateWithContext(createGenContext(draws, rule, seed), modelCode, count, paramOverrides);
 }
 

@@ -4,8 +4,15 @@ const root = new URL("../", import.meta.url).pathname;
 mkdirSync(root + "apps/web/public/data", { recursive: true });
 mkdirSync(root + "apps/web/lib/core", { recursive: true });
 const state = JSON.parse(readFileSync(root + "data/state.json", "utf-8"));
+let predictionRegistry: any = { version: 1, events: [] };
+try {
+  predictionRegistry = JSON.parse(readFileSync(root + "data/prediction-registry.json", "utf-8"));
+} catch {
+  // Registry is created by scripts/prediction-registry.ts / after-draw.
+}
 const out: any = { generatedAt: new Date().toISOString(), lotteries: {},
   candidates: state.candidates, candidateResults: state.candidateResults ?? [],
+  predictionRegistry,
   backtest: state.backtest, sources: state.sources };
 for (const code of ["ssq", "dlt"]) {
   const text = readFileSync(root + `data/exports/${code}_draws.csv`, "utf-8");
