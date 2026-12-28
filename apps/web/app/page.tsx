@@ -589,7 +589,7 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           return (
             <div className="cand" key={`${seed}-${model}-${i}`}>
               <div className="row">
-                <Balls main={c.main} special={c.special} animate={animateGen} />
+                <Balls main={c.main} special={c.special} animate={animateGen && model !== "M01-TOP"} />
               </div>
               <div className="cand-meta">
                 {c.score === null ? <span className="score">均匀随机</span> : <span className="score">评分 {c.score}</span>}
@@ -625,10 +625,12 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
             const next = [entry, ...history].slice(0, 20);
             setHistory(next);
             localStorage.setItem("lucklab-history", JSON.stringify(next));
-            setAnimateGen(true);
+            setAnimateGen(model !== "M01-TOP");
             setSeed(newSeed);
           }}>
-            {model === "M11" ? "重新随机生成（不登记）" : "重新生成研究候选"}
+            {model === "M11" ? "重新随机生成（不登记）"
+              : model === "M01-TOP" ? "评分排序（确定性结果，重新计算不变）"
+              : "重新生成研究候选"}
           </button>
         </div>
       </div>
