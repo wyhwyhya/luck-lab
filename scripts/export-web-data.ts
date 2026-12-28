@@ -28,6 +28,10 @@ for (const code of ["ssq", "dlt"]) {
   })};
 }
 writeFileSync(root + "apps/web/public/data/lucklab.json", JSON.stringify(out));
+try {
+  const detail = readFileSync(root + "data/backtest-detail.json", "utf-8");
+  writeFileSync(root + "apps/web/public/data/backtest-detail.json", detail);
+} catch { /* Phase 5 detail exported by scripts/export-backtest-detail.ts */ }
 for (const f of readdirSync(root + "packages/core/src")) {
   const src = readFileSync(root + "packages/core/src/" + f, "utf-8")
     .replace(/from "(\.\/[a-z-]+)\.ts"/g, 'from "$1"');

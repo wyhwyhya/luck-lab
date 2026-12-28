@@ -589,6 +589,79 @@ function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
   );
 }
 
+function HitTracker() {
+  const [detail, setDetail] = useState<any>(null);
+  const [code, setCode] = useState<LotteryCode>("ssq");
+  const [model, setModel] = useState("M7");
+  const [shown, setShown] = useState(10);
+  useEffect(() => {
+    fetch("data/backtest-detail.json").then((r) => r.json()).then(setDetail)
+      .catch(() => setDetail(null));
+  }, []);
+  if (!detail) return (
+    <div className="card"><div className="kicker">HISTORICAL HIT TRACKER</div>
+      <div className="sub">历史倒推明细加载中…</div></div>
+  );
+  const win = detail.windows[code][model];
+  const recent = detail.recent[code];
+  const rows = recent.issues.map((iss: any, i: number) => ({
+    issue: iss[0], date: iss[1], main: iss[2], special: iss[3],
+    preds: recent.models[model][i],
+  })).reverse();
+  return (
+    <div className="card">
+      <div className="kicker">HISTORICAL HIT TRACKER</div>
+      <h2>历史倒推逐期明细</h2>
+      <div className="sub">
+        每期只用此前数据生成 5 组，与真实开奖比对；种子协议与回测一致并逐期校验。
+        明细展示最近 {detail.protocol.recentPeriods} 期。
+      </div>
+      <div className="chips">
+        {(["ssq", "dlt"] as LotteryCode[]).map((c) => (
+          <button key={c} className={"chip" + (code === c ? " on" : "")}
+            onClick={() => { setCode(c); setShown(10); }}>{RULES[c].name}</button>
+        ))}
+      </div>
+      <div className="chips">
+        {Object.keys(detail.windows[code]).map((m) => (
+          <button key={m} className={"chip" + (model === m ? " on" : "")}
+            onClick={() => { setModel(m); setShown(10); }}>{m}</button>
+        ))}
+      </div>
+      <div className="sub" style={{ margin: "10px 0" }}>
+        {model} 平均主区命中：近30期 {win.avgMainHits["30"].toFixed(3)} ·
+        近50期 {win.avgMainHits["50"].toFixed(3)} · 近100期 {win.avgMainHits["100"].toFixed(3)} ·
+        近300期 {win.avgMainHits["300"].toFixed(3)} · 全程 {win.avgMainHits.all.toFixed(3)}
+        （{win.periods} 期）
+      </div>
+      {rows.slice(0, shown).map((r: any) => (
+        <div className="history-item" key={r.issue}>
+          <div className="sub">第 {r.issue} 期 · {r.date} · {model} 预测 vs 实际</div>
+          <div className="row" style={{ margin: "6px 0" }}>
+            <Balls main={r.main} special={r.special} sm />
+            <span className="tag">实际开奖</span>
+          </div>
+          {r.preds.map((pr: any, j: number) => {
+            const mh = pr[0].filter((n: number) => r.main.includes(n)).length;
+            const sh = pr[1].filter((n: number) => r.special.includes(n)).length;
+            return (
+              <div className="row" key={j} style={{ margin: "4px 0" }}>
+                <Balls main={pr[0]} special={pr[1]} sm
+                  hits={{ main: r.main, special: r.special }} />
+                <span className="sub">中 {mh}+{sh}</span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {shown < rows.length && (
+        <button className="btn" style={{ marginTop: 14 }}
+          onClick={() => setShown(shown + 20)}>显示更多（已显示 {shown} / {rows.length} 期）</button>
+      )}
+    </div>
+  );
+}
+
 function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
   const names: Record<string, string> = {
     M0: "纯随机", M1: "历史频率", M2: "近期加权", M3: "遗漏",
@@ -624,6 +697,7 @@ function DataPage({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw
           2014 年起为 0.710（理论 0.714），无可迁移优势。
         </p>
       </div>
+      <HitTracker />
       <div className="card">
         <h2>数据来源与核验</h2>
         <div className="sub">
