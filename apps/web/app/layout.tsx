@@ -17,7 +17,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>{/* 微信分享抓图 */}<img src="https://caixuanhao.onrender.com/og.jpg" alt="彩研所" width={1200} height={630} style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />{children}</body>
     </html>
   );
 }
