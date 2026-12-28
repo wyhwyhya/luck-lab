@@ -69,6 +69,9 @@
 - `node scripts/after-draw.ts`：幂等运行通过，不重复登记。
 - `node scripts/export-web-data.ts`：站点数据导出通过，包含 2 条登记事件。
 - `npm run build`：Next.js 静态站构建与 TypeScript 检查通过。
+- 代码已推送到 GitHub `wyhwyhya/luck-lab`，提交 `440853bae84783cd6d48f6bf8a2474c75172e693`。
+- GitHub App 无权更新 `.github/workflows/update-and-deploy.yml`；工作流中 `git add` 追加 `data/prediction-registry.json` 的一行仍需仓库所有者在 GitHub 网页端手动修改。修改前，自动更新能生成并展示新登记，但登记簿变更不会被 Actions 提交回仓库。
+- 本地浏览器无法访问 VM 的 localhost，手机截图验收 NOT RUN；已用构建、TypeScript、数据导出和登记簿校验替代。
 
 ## 7. 边界与后续
 
