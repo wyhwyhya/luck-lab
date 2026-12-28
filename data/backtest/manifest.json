@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-28",
+ "note": "Per-period walk-forward backtest shards. M0-M7: aggregate shards with periodAvgMainHits. M01-TOP: compact per-period Top-50 records [idx,issue,date,actualMain,actualSpecial,[[main,special,score],...]].",
+ "files": [
+  {
+   "path": "data/backtest/dlt-0.json",
+   "bytes": 20915,
+   "sha256": "3bbc2a99caa3bb78825e0802f83c164eac4567066697539bb372918a360d6e2b"
+  },
+  {
+   "path": "data/backtest/dlt-1.json",
+   "bytes": 21003,
+   "sha256": "9b5b78a6440d987167a764909db570c570b3bff2a68dfd458f91d905bdc1a0ca"
+  },
+  {
+   "path": "data/backtest/dlt-2.json",
+   "bytes": 21111,
+   "sha256": "57c4b669dad66349003f428b5486e5587b6f68f57bbb9b1ffbabd6c5c1946f91"
+  },
+  {
+   "path": "data/backtest/dlt-3.json",
+   "bytes": 20989,
+   "sha256": "4fe6a4f07e2c137c94f3b8b1e6d10dc061ba6243dd1bbabae3f914cf8e67559c"
+  },
+  {
+   "path": "data/backtest/ssq-0.json",
+   "bytes": 24738,
+   "sha256": "36efa909d74ab3695e997c256127e9ee4837eb6fed24b3e972ebf2dd5167eeee"
+  },
+  {
+   "path": "data/backtest/ssq-1.json",
+   "bytes": 24834,
+   "sha256": "e938ac928fbdc6095727f1b09d8ed4df2261efea5b88fabdcbc254ce30c108b0"
+  },
+  {
+   "path": "data/backtest/ssq-2.json",
+   "bytes": 24851,
+   "sha256": "d7b176864628fdda86b3773e51a9db8ece4c6d0220ff0a17f69a68482b95a302"
+  },
+  {
+   "path": "data/backtest/ssq-3.json",
+   "bytes": 24649,
+   "sha256": "4143fffe0c8d5971acef6f0113f44750bc97174addca20074dda03c25341870d"
+  },
+  {
+   "path": "data/backtest/m01-top/dlt-1.json",
+   "bytes": 1138364,
+   "sha256": "299bfda81d29985b278183ab83c9fd6ae592d8c9ea221d5a7999f4220fb3c483",
+   "periods": 617,
+   "idxRange": [
+    500,
+    1116
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/dlt-2.json",
+   "bytes": 1137650,
+   "sha256": "b293cb0521b253c1f692ed0bfaa0a9c867597798df4a860f48f8d31e074b0fd7",
+   "periods": 617,
+   "idxRange": [
+    1117,
+    1733
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/dlt-3.json",
+   "bytes": 1123885,
+   "sha256": "75a51d7f5fb1b3226552a025cf68fb71ea0e9bf7dcf7cad6e8b21a0c260a4035",
+   "periods": 616,
+   "idxRange": [
+    1734,
+    2349
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/dlt-4.json",
+   "bytes": 1093468,
+   "sha256": "393b0180953522d609288f000b009ca4550ec942b118e36834d2e40ed8dca79c",
+   "periods": 616,
+   "idxRange": [
+    2350,
+    2965
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/ssq-1.json",
+   "bytes": 1308979,
+   "sha256": "7c1de7adc17506819c012ae71e62a732fc570a672486519257fecc49943cdece",
+   "periods": 762,
+   "idxRange": [
+    500,
+    1261
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/ssq-2.json",
+   "bytes": 1317780,
+   "sha256": "8cff141b5a8dbb8588c5ea62eff6db5c18fd43badaccd471bb6a6305ff08fb47",
+   "periods": 762,
+   "idxRange": [
+    1262,
+    2023
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/ssq-3.json",
+   "bytes": 1313840,
+   "sha256": "7a2eddf1298ea78600792ccc0d5ece40fe98f6592322039dba9619de959e5046",
+   "periods": 761,
+   "idxRange": [
+    2024,
+    2784
+   ]
+  },
+  {
+   "path": "data/backtest/m01-top/ssq-4.json",
+   "bytes": 1316190,
+   "sha256": "96139538304aaa1a1ab65ecf25619b1f6f6f684316f4315130e1081e5628f971",
+   "periods": 761,
+   "idxRange": [
+    2785,
+    3545
+   ]
+  }
+ ]
+}
