@@ -6,7 +6,7 @@ import {
   type Draw, type LotteryCode, type Candidate,
 } from "../lib/core";
 
-type Tab = "home" | "ssq" | "gen" | "dlt" | "data";
+type Tab = "home" | "ssq" | "gen" | "dlt" | "data" | "draws" | "mine";
 const fmt = (n: number) => String(n).padStart(2, "0");
 
 interface Data {
@@ -94,9 +94,9 @@ export default function Page() {
       <header className="top">
         <div className="brand">LUCK LAB<small>LOTTERY DATA INTELLIGENCE</small></div>
         <nav className="topnav">
-          {([["home", "总览"], ["ssq", "双色球"], ["gen", "生成"], ["dlt", "大乐透"], ["data", "数据"]] as [Tab, string][])
+          {([["home", "总览"], ["gen", "选号"], ["draws", "开奖"], ["data", "研究中心"], ["mine", "我的"]] as [Tab, string][])
             .map(([t, label]) => (
-              <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
+              <button key={t} className={(tab === t || (t === "draws" && (tab === "ssq" || tab === "dlt"))) ? "on" : ""} onClick={() => setTab(t)}>{label}</button>
             ))}
         </nav>
         <span className="theme-seg">
@@ -115,15 +115,81 @@ export default function Page() {
         <LotteryPage code={tab} draws={draws[tab]} />}
       {data && draws && tab === "gen" && <Generate data={data} draws={draws} />}
       {data && draws && tab === "data" && <DataPage data={data} draws={draws} />}
+      {data && draws && tab === "draws" && <DrawsPage draws={draws} />}
+      {data && draws && tab === "mine" && <MinePage go={setTab} />}
 
       <nav className="bottom"><div className="inner">
         <button className={tab === "home" ? "on" : ""} onClick={() => setTab("home")}>总览</button>
-        <button className={tab === "ssq" ? "on" : ""} onClick={() => setTab("ssq")}>双色球</button>
-        <button className="gen" onClick={() => setTab("gen")}>生成</button>
-        <button className={tab === "dlt" ? "on" : ""} onClick={() => setTab("dlt")}>大乐透</button>
-        <button className={tab === "data" ? "on" : ""} onClick={() => setTab("data")}>数据</button>
+        <button className="gen" onClick={() => setTab("gen")}>选号</button>
+        <button className={(tab === "draws" || tab === "ssq" || tab === "dlt") ? "on" : ""} onClick={() => setTab("draws")}>开奖</button>
+        <button className={tab === "data" ? "on" : ""} onClick={() => setTab("data")}>研究</button>
+        <button className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}>我的</button>
       </div></nav>
     </div>
+  );
+}
+
+
+function DrawsPage({ draws }: { draws: Record<LotteryCode, Draw[]> }) {
+  const [code, setCode] = useState<LotteryCode>("ssq");
+  return (
+    <>
+      <div className="chips" style={{ marginBottom: 12 }}>
+        {([["ssq", "双色球"], ["dlt", "大乐透"]] as [LotteryCode, string][]).map(([c, label]) => (
+          <button key={c} className={"chip" + (code === c ? " on" : "")}
+            onClick={() => setCode(c)}>{label}</button>
+        ))}
+      </div>
+      <LotteryPage code={code} draws={draws[code]} />
+    </>
+  );
+}
+
+function MinePage({ go }: { go: (t: Tab) => void }) {
+  const [history] = useState<any[]>(() => {
+    try { return JSON.parse(localStorage.getItem("lucklab-history") || "[]"); } catch { return []; }
+  });
+  const [favs] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("lucklab-favs") || "[]"); } catch { return []; }
+  });
+  return (
+    <>
+      <div className="card">
+        <div className="kicker">我的研究记录</div>
+        <div className="row">
+          <span>生成历史 <b className="num">{history.length}</b> 条</span>
+          <span>收藏 <b className="num">{favs.length}</b> 组</span>
+        </div>
+        <div className="sub" style={{ marginTop: 8 }}>
+          记录保存在本机浏览器，换设备不互通；导入导出备份将在后续阶段提供。
+        </div>
+        <button className="btn" onClick={() => go("gen")}>去选号</button>
+      </div>
+      {history.length > 0 && (
+        <div className="card">
+          <div className="kicker">最近生成</div>
+          {history.slice(0, 5).map((h: any, i: number) => (
+            <div className="sub" key={i}>
+              {h.time} · {h.lottery} 第 {h.targetIssue} 期 · {h.model}
+              <br />{h.combos[0]}{h.combos.length > 1 ? ` 等 ${h.combos.length} 组` : ""}
+            </div>
+          ))}
+        </div>
+      )}
+      {favs.length > 0 && (
+        <div className="card">
+          <div className="kicker">收藏号码</div>
+          {favs.map((f, i) => <div className="sub" key={i}>{f}</div>)}
+        </div>
+      )}
+      <div className="card">
+        <div className="kicker">关于 LUCK LAB</div>
+        <div className="sub" style={{ marginBottom: 0 }}>
+          个人彩票数据研究实验室。正式选号只用 M11 均匀随机；
+          研究模型未证明具有预测优势，评分不是中奖概率。购彩请量力而行。
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -137,8 +203,22 @@ function Home({ data, draws, go }: { data: Data; draws: Record<LotteryCode, Draw
   const settledIds = new Set((data.predictionRegistry?.events ?? [])
     .filter((e: any) => e.eventType === "settlement").map((e: any) => e.registrationId));
   const pending = regs.filter((e: any) => !settledIds.has(e.id));
+  const quickPick = (code: LotteryCode) => {
+    try { localStorage.setItem("lucklab-gen-code", code); } catch {}
+    go("gen");
+  };
   return (
     <>
+      <div className="card">
+        <div className="kicker">今日入口</div>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn" style={{ flex: 1 }} onClick={() => quickPick("ssq")}>双色球快速选号</button>
+          <button className="btn" style={{ flex: 1 }} onClick={() => quickPick("dlt")}>大乐透快速选号</button>
+        </div>
+        <div className="sub" style={{ marginTop: 8, marginBottom: 0 }}>
+          默认使用 M11 均匀随机正式引擎；研究模型可在选号页主动切换。
+        </div>
+      </div>
       {(["ssq", "dlt"] as LotteryCode[]).map((code) => {
         const list = draws[code], last = list[list.length - 1];
         return (
@@ -334,10 +414,11 @@ function ModelPicker({ data, current, onPick, onProfile, onClose }: {
           return (
             <div className="model-card" key={m.model_id}>
               <div className="row" style={{ justifyContent: "space-between" }}>
-                <strong>{m.model_id} · {m.model_name}</strong>
+                <strong>{m.model_name}</strong>
                 <span className="tag">{STATUS_LABEL[m.status] ?? m.status}</span>
               </div>
-              <div className="sub">v{m.model_version} · {catLabel(m.model_type)} · {m.one_liner}</div>
+              <div className="sub">{m.one_liner}</div>
+              <div className="sub">{m.model_id} · v{m.model_version} · {catLabel(m.model_type)} · 支持双色球 / 大乐透</div>
               <div className="sub">
                 {bt
                   ? `双色球倒推 ${bt.periods} 期 · 平均红球命中 ${bt.avg_main_hits.toFixed(3)} · 随机基准百分位 ${Math.round(bt.baseline_percentile * 100)}% · ${bt.conclusion}`
@@ -436,7 +517,10 @@ function ModelProfile({ data, modelId, onPick, onClose }: {
 }
 
 function Generate({ data, draws }: { data: Data; draws: Record<LotteryCode, Draw[]> }) {
-  const [code, setCode] = useState<LotteryCode>("ssq");
+  const [code, setCode] = useState<LotteryCode>(() => {
+    try { return localStorage.getItem("lucklab-gen-code") === "dlt" ? "dlt" : "ssq"; }
+    catch { return "ssq"; }
+  });
   const [model, setModel] = useState("M11");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
