@@ -19,8 +19,9 @@ body {
 }
 .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 110px; }
 header.top { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 2px 18px; }
-.brand { font-size: 13px; letter-spacing: 0.35em; font-weight: 600; }
-.brand small { display: block; letter-spacing: 0.18em; color: var(--muted); font-weight: 400; margin-top: 3px; font-size: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }
+.brand-logo { width: 44px; height: 41px; border-radius: 10px; object-fit: cover; }
+.brand small { display: block; letter-spacing: 0.14em; color: var(--muted); font-weight: 400; margin-top: 3px; font-size: 10px; }
 .theme-btn { background: none; border: 1px solid var(--line); color: var(--muted);
   border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; min-height: 32px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px;
