@@ -441,7 +441,208 @@
    "structure_json": "{\"odd\":2,\"even\":3,\"big\":2,\"small\":3,\"sum\":84,\"max\":23,\"min\":11,\"span\":12,\"consecutivePairs\":0,\"sameTailPairs\":0,\"zoneCounts\":[1,4,0],\"repeatFromPrev\":-1,\"neighborFromPrev\":-1}"
   }
  ],
- "candidateResults": [],
+ "candidateResults": [
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "A",
+   "main_numbers": "02 03 07 29 34",
+   "special_numbers": "07 10",
+   "mainHits": 0,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "A",
+   "main_numbers": "03 05 22 25 34",
+   "special_numbers": "05 07",
+   "mainHits": 0,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "A",
+   "main_numbers": "11 12 18 29 33",
+   "special_numbers": "05 07",
+   "mainHits": 2,
+   "specialHits": 1,
+   "prizeTier": "七等奖"
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "A",
+   "main_numbers": "02 14 21 29 33",
+   "special_numbers": "05 07",
+   "mainHits": 1,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "A",
+   "main_numbers": "01 14 22 34 35",
+   "special_numbers": "02 07",
+   "mainHits": 1,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "B",
+   "main_numbers": "06 10 15 33 35",
+   "special_numbers": "08 10",
+   "mainHits": 2,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "B",
+   "main_numbers": "11 17 23 24 34",
+   "special_numbers": "01 05",
+   "mainHits": 1,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "B",
+   "main_numbers": "07 08 23 27 30",
+   "special_numbers": "11 12",
+   "mainHits": 1,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "B",
+   "main_numbers": "02 17 22 28 35",
+   "special_numbers": "04 09",
+   "mainHits": 0,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "B",
+   "main_numbers": "12 16 26 27 29",
+   "special_numbers": "06 07",
+   "mainHits": 0,
+   "specialHits": 2,
+   "prizeTier": "七等奖"
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "C",
+   "main_numbers": "05 08 19 25 34",
+   "special_numbers": "07 11",
+   "mainHits": 0,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "C",
+   "main_numbers": "07 08 15 26 35",
+   "special_numbers": "10 11",
+   "mainHits": 1,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "C",
+   "main_numbers": "05 07 21 28 30",
+   "special_numbers": "04 06",
+   "mainHits": 0,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "C",
+   "main_numbers": "02 07 17 32 33",
+   "special_numbers": "02 07",
+   "mainHits": 1,
+   "specialHits": 1,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "C",
+   "main_numbers": "04 09 22 27 29",
+   "special_numbers": "03 12",
+   "mainHits": 0,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "D",
+   "main_numbers": "02 03 18 25 35",
+   "special_numbers": "02 11",
+   "mainHits": 1,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "D",
+   "main_numbers": "02 05 11 18 33",
+   "special_numbers": "01 10",
+   "mainHits": 2,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "D",
+   "main_numbers": "05 14 16 25 34",
+   "special_numbers": "06 07",
+   "mainHits": 0,
+   "specialHits": 2,
+   "prizeTier": "七等奖"
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "D",
+   "main_numbers": "01 08 15 16 25",
+   "special_numbers": "04 12",
+   "mainHits": 2,
+   "specialHits": 0,
+   "prizeTier": null
+  },
+  {
+   "lottery_id": 2,
+   "target_issue": "2026149",
+   "strategy": "D",
+   "main_numbers": "11 14 16 20 23",
+   "special_numbers": "07 10",
+   "mainHits": 1,
+   "specialHits": 1,
+   "prizeTier": null
+  }
+ ],
  "backtest": [
   {
    "lottery_id": 1,

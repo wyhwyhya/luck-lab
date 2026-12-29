@@ -180,6 +180,146 @@
    "previousHash": "a13ddde9cc2d5d8797dc5c97ecc166750964c83a10c16396542d1126c3196636",
    "id": "reg-61240badcb783274",
    "eventHash": "61240badcb783274253742bfe18a3820a86af9cfda20dd2e70cc708539a44ac5"
+  },
+  {
+   "eventType": "settlement",
+   "registrationId": "reg-61240badcb783274",
+   "registrationHash": "61240badcb783274253742bfe18a3820a86af9cfda20dd2e70cc708539a44ac5",
+   "lottery": "dlt",
+   "targetIssue": "2026149",
+   "drawDate": "2026-12-28",
+   "actualMain": [
+    1,
+    15,
+    18,
+    23,
+    33
+   ],
+   "actualSpecial": [
+    6,
+    7
+   ],
+   "results": [
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 0,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 0,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 0,
+     "prizeTier": null
+    }
+   ],
+   "settledAt": "2026-12-29T03:38:22.586Z",
+   "previousHash": "61240badcb783274253742bfe18a3820a86af9cfda20dd2e70cc708539a44ac5",
+   "id": "set-7af8b13172ae4b43",
+   "eventHash": "7af8b13172ae4b4377d1e9fdbcb0fa1d77139b3edb7fc2ac93c74312d5620441"
+  },
+  {
+   "eventType": "registration",
+   "lottery": "dlt",
+   "targetIssue": "2026150",
+   "dataCutoffIssue": "2026149",
+   "dataHash": "1ae1a3bbe358d29aaa345d3354ce4454963958912df5fe79c3f9065cab89130f",
+   "modelCode": "M11",
+   "modelVersion": "1.0.0",
+   "configHash": "b0cb52345a2e9f870a0534997a882260551ca54da555231ac00b68c99b52eac0",
+   "codeHash": "cf15883fab32f492c5f68a78fbab79cd98aa92d00709032283ce01a74e09dd95",
+   "seed": 3541489202,
+   "seedCommitment": "f95ee119bf7b82e391bdca73c808fcbee36f954f367a0eb18cebcdaf6fed4871",
+   "candidateCount": 5,
+   "candidates": [
+    {
+     "main": [
+      4,
+      11,
+      19,
+      21,
+      30
+     ],
+     "special": [
+      2,
+      4
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      3,
+      8,
+      18,
+      30,
+      32
+     ],
+     "special": [
+      1,
+      2
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      3,
+      10,
+      13,
+      15,
+      26
+     ],
+     "special": [
+      2,
+      5
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      4,
+      8,
+      14,
+      32,
+      35
+     ],
+     "special": [
+      3,
+      9
+     ],
+     "logProbability": -16.880102254101306
+    },
+    {
+     "main": [
+      14,
+      19,
+      24,
+      27,
+      34
+     ],
+     "special": [
+      1,
+      2
+     ],
+     "logProbability": -16.880102254101306
+    }
+   ],
+   "registeredAt": "2026-12-29T03:38:22.598Z",
+   "previousHash": "7af8b13172ae4b4377d1e9fdbcb0fa1d77139b3edb7fc2ac93c74312d5620441",
+   "id": "reg-e90beda5175e28d7",
+   "eventHash": "e90beda5175e28d79b06280c5e46eb35ec694f5e34b39ff1e34bdf93e2da9528"
   }
  ],
  "researchEvents": [
@@ -390,6 +530,160 @@
    "previousHash": "ba4c0664556663517af3331d54496e62d1fc8e923fa63464fe09ad0408824490",
    "id": "rreg-259a3fa5bd91f7e9",
    "eventHash": "259a3fa5bd91f7e9ba021039eb62f8f8ba6bffbe22d53a705f38aa004a00a0fb"
+  },
+  {
+   "eventType": "research-settlement",
+   "registrationId": "rreg-259a3fa5bd91f7e9",
+   "registrationHash": "259a3fa5bd91f7e9ba021039eb62f8f8ba6bffbe22d53a705f38aa004a00a0fb",
+   "lottery": "dlt",
+   "targetIssue": "2026149",
+   "drawDate": "2026-12-28",
+   "actualMain": [
+    1,
+    15,
+    18,
+    23,
+    33
+   ],
+   "actualSpecial": [
+    6,
+    7
+   ],
+   "results": [
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    },
+    {
+     "mainHits": 1,
+     "specialHits": 1,
+     "prizeTier": null
+    }
+   ],
+   "settledAt": "2026-12-29T03:38:22.743Z",
+   "previousHash": "259a3fa5bd91f7e9ba021039eb62f8f8ba6bffbe22d53a705f38aa004a00a0fb",
+   "id": "rset-0a91fea5728bd09a",
+   "eventHash": "0a91fea5728bd09a223b72684c3deca2c7289d6e81ab639a95d948a6c6fadc24"
+  },
+  {
+   "eventType": "research-registration",
+   "lottery": "dlt",
+   "targetIssue": "2026150",
+   "dataCutoffIssue": "2026149",
+   "dataHash": "1ae1a3bbe358d29aaa345d3354ce4454963958912df5fe79c3f9065cab89130f",
+   "snapshotHash": "a636f4fa25b6f785",
+   "modelCode": "M01-TOP",
+   "modelVersion": "1.0.0",
+   "status": "research",
+   "evidenceStatus": "研究模型：未证明具有预测优势",
+   "params": {
+    "alpha": 0.3,
+    "beta": 0.3,
+    "gamma": 0.2,
+    "halfLife": 100,
+    "lambda": 0.1,
+    "structureWeight": 0.2
+   },
+   "paramsHash": "11dd3db8f9bebed6",
+   "coverage": "GLOBAL_OPTIMUM",
+   "candidateCount": 5,
+   "candidates": [
+    {
+     "rank": 1,
+     "main": [
+      22,
+      29,
+      32,
+      33,
+      35
+     ],
+     "special": [
+      7,
+      12
+     ],
+     "score": 8.769139976038614
+    },
+    {
+     "rank": 2,
+     "main": [
+      22,
+      29,
+      32,
+      33,
+      35
+     ],
+     "special": [
+      5,
+      7
+     ],
+     "score": 8.743495027799137
+    },
+    {
+     "rank": 3,
+     "main": [
+      22,
+      29,
+      30,
+      33,
+      35
+     ],
+     "special": [
+      7,
+      12
+     ],
+     "score": 8.722443002192165
+    },
+    {
+     "rank": 4,
+     "main": [
+      22,
+      29,
+      30,
+      33,
+      35
+     ],
+     "special": [
+      5,
+      7
+     ],
+     "score": 8.696798053952687
+    },
+    {
+     "rank": 5,
+     "main": [
+      22,
+      29,
+      32,
+      33,
+      35
+     ],
+     "special": [
+      5,
+      12
+     ],
+     "score": 8.692471859859623
+    }
+   ],
+   "registeredAt": "2026-12-29T03:38:22.751Z",
+   "previousHash": "0a91fea5728bd09a223b72684c3deca2c7289d6e81ab639a95d948a6c6fadc24",
+   "id": "rreg-b7f933e6795a07a4",
+   "eventHash": "b7f933e6795a07a411936f8947f35c4c76759234372d2303efdc1a1d2670e49d"
   }
  ]
 }
